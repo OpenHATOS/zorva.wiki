@@ -208,7 +208,7 @@ The planned features that both projects have become one issue each in `OpenHATOS
 - **License zone:**
   - `client/`: `zorva-core`, `zorva-ipc`, `zorva-protect`, `zorva-mesh`, `zorva-agent`, `zorva-cli`, `zorva`. All are MIT OR Apache-2.0 at this time in the source projects.
   - `server/`: `zorva-server`, `zorva-relay`, the console, the Helm chart and the Dockerfile. These use AGPL-3.0-only.
-  - Changes: `eep-api` and the EEP console are AGPL-3.0-only already. `mdm-api` and the MDM console change from AGPL-3.0-or-later to AGPL-3.0-only. `mdm-relay` is MIT OR Apache-2.0 at this time (section 13).
+  - Changes: `eep-api` and the EEP console are AGPL-3.0-only already. `mdm-api` and the MDM console change from AGPL-3.0-or-later to AGPL-3.0-only. `mdm-relay` changes from MIT OR Apache-2.0 to AGPL-3.0-only.
   - No client crate depends on a server crate (RFC-0001-R10). The server uses `zorva-core` for the shared types.
 
 ## 8. Security and privacy
@@ -257,13 +257,12 @@ Decisions made on 2026-12-08:
 
 - **Names.** The GUI crate and binary are `zorva`. The CLI crate and binary are `zorva-cli`. The other crates and binaries use the `zorva-*` names of section 6.1. The agent binary is `zorvad`.
 - **Publication.** The project publishes the crates to crates.io.
-- **Server license.** The server zone uses AGPL-3.0-only. This applies to `zorva-server`, the console and the server deployment files.
+- **Server license.** All server components use AGPL-3.0-only. This applies to `zorva-server`, `zorva-relay`, the console and the server deployment files.
 - **Local store.** The agent keeps all its local data in SQLite.
 - **Services.** Zorva uses Sonar, Snyk and CodeRabbit.
 
 Questions that stay open:
 
-- **Relay license.** `mdm-relay` forwards encrypted WireGuard traffic between two devices that cannot connect directly. Does `zorva-relay` use AGPL-3.0-only with the server, or MIT OR Apache-2.0?
 - **Freeze time.** The freeze date is not set. When it is set, compare this RFC with the state of `mdm` and `EEP` at that time, and update it. Work continues in both projects at this time.
 - **Mesh.** Do the mesh branches (MDM #34–#39) merge into `mdm` before the freeze, or are they ported to `zorva` after the merge?
 
