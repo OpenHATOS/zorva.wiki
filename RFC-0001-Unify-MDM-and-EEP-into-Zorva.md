@@ -82,10 +82,10 @@ Two agents on one device would compete for the firewall, DNS, Polkit and system 
 
 ### For a user
 
-A user installs one package, `zorva`. The package installs the agent `zorvad`, the command `zorva` and the desktop application `zorva-gui`. The user does not need a server. The agent protects the device and checks it against a local check pack immediately.
+A user installs one package, `zorva`. The package installs the agent `zorvad`, the command `zorva-cli` and the desktop application `zorva`. The user does not need a server. The agent protects the device and checks it against a local check pack immediately.
 
 ```text
-$ zorva status
+$ zorva-cli status
 Agent:        running (not enrolled, local policy)
 Compliance:   Essentials pack, 2 checks failed
 Protection:   on (feeds updated 2026-12-08)
@@ -93,18 +93,18 @@ Isolation:    off
 VPN:          not configured
 ```
 
-The commands of the two previous CLIs become subcommands of `zorva`:
+The commands of the two previous CLIs become subcommands of `zorva-cli`:
 
 | Previous command | New command |
 |------------------|-------------|
-| `mdm status` | `zorva status` |
-| `mdm enroll`, `mdm sync`, `mdm unenroll` | `zorva enroll`, `zorva sync`, `zorva unenroll` |
-| `mdm packages`, `mdm flatpaks`, `mdm firmware` | `zorva inventory packages`, `... flatpaks`, `... firmware` |
-| `eep-cli scan`, `eep-cli quarantine ...` | `zorva protect scan`, `zorva protect quarantine ...` |
-| `eep-cli rules ...`, `eep-cli feeds update` | `zorva protect rules ...`, `zorva protect feeds update` |
-| `eep-cli isolate`, `eep-cli unisolate` | `zorva isolate`, `zorva unisolate` |
-| `eep-cli rollback ...` | `zorva protect rollback ...` |
-| `eep-cli events`, `eep-cli persistence` | `zorva protect events`, `zorva protect persistence` |
+| `mdm status` | `zorva-cli status` |
+| `mdm enroll`, `mdm sync`, `mdm unenroll` | `zorva-cli enroll`, `zorva-cli sync`, `zorva-cli unenroll` |
+| `mdm packages`, `mdm flatpaks`, `mdm firmware` | `zorva-cli inventory packages`, `... flatpaks`, `... firmware` |
+| `eep-cli scan`, `eep-cli quarantine ...` | `zorva-cli protect scan`, `zorva-cli protect quarantine ...` |
+| `eep-cli rules ...`, `eep-cli feeds update` | `zorva-cli protect rules ...`, `zorva-cli protect feeds update` |
+| `eep-cli isolate`, `eep-cli unisolate` | `zorva-cli isolate`, `zorva-cli unisolate` |
+| `eep-cli rollback ...` | `zorva-cli protect rollback ...` |
+| `eep-cli events`, `eep-cli persistence` | `zorva-cli protect events`, `zorva-cli protect persistence` |
 
 The GUI has one window with the tabs Overview, Compliance, Protection (events, quarantine, rules), Network and Settings. The GNOME notifier and tray icon from EEP stay.
 
@@ -116,7 +116,7 @@ The administrator installs one server, `zorva-server`, with one PostgreSQL datab
 
 ### 6.1 Repository layout and crates
 
-The names in this table are proposals (see section 13).
+All crates are published to crates.io. On 2026-12-08, no crate on crates.io had any of these names.
 
 | New crate | Workspace | Source | Binary |
 |-----------|-----------|--------|--------|
@@ -125,8 +125,8 @@ The names in this table are proposals (see section 13).
 | `zorva-protect` | `client/` | Engines from `eep-service`: `scanner/`, `feeds.rs`, `feed_store.rs`, `detection/`, `recovery/`, `network/` | none |
 | `zorva-mesh` | `client/` | Agent parts of the MDM mesh branches (#36 WireGuard, #38 MagicDNS) | none |
 | `zorva-agent` | `client/` | `mdm-service`, with `zorva-protect` and `zorva-mesh` as modules | `zorvad` |
-| `zorva-cli` | `client/` | `mdm-cli` and `eep-cli` | `zorva` |
-| `zorva-gui` | `client/` | `mdm-gui` and `eep-gui` | `zorva-gui` |
+| `zorva-cli` | `client/` | `mdm-cli` and `eep-cli` | `zorva-cli` |
+| `zorva` | `client/` | `mdm-gui` and `eep-gui` | `zorva` |
 | `zorva-server` | `server/` | `mdm-api`, plus the fleet status view of `eep-api` | `zorva-server` |
 | `zorva-relay` | `server/` | `mdm-relay` (MDM branch #37) | `zorva-relay` |
 | Console | `server/console/` | MDM `web/` (Nuxt), plus the EEP dashboard | static files |
@@ -143,7 +143,7 @@ Other parts move as follows:
 `zorva-agent` starts from `mdm-service`, because `mdm-service` already has enrolment, identity, signed policy, offline reconciliation and the check engine. The agent adds these parts from EEP:
 
 - **Protection module.** The agent starts the EEP engines from `zorva-protect`: the download scanner, YARA, archive scan, quarantine, threat feeds, process lineage, ransomware canaries, Btrfs rollback and persistence audit. The policy bundle gets a `protection` section that sets the engines. A local policy file can set the same section (RFC-0001-R3).
-- **Event store.** The agent keeps security events in SQLite (`rusqlite`, from EEP). The agent sends new events to the server in the sync call. This replaces the unauthenticated EEP heartbeat (RFC-0001-R9).
+- **Local store.** The agent keeps all its local data in SQLite (`rusqlite`, from EEP): state, policy bundles, check results, security events, quarantine records and feed versions. Local data that MDM keeps in other files at this time moves into SQLite. The agent sends new events to the server in the sync call. This replaces the unauthenticated EEP heartbeat (RFC-0001-R9).
 - **Feeds.** EEP signed feed bundles and MDM signed policy bundles use one Ed25519 signing and verification module in `zorva-core` (RFC-0001-R5). Feeds keep their versioned snapshots and rollback.
 - **IPC.** The IPC routes of the two services merge under `/v1/`. The EEP routes move under `/v1/protect/`. The authorization model (SO_PEERCRED and `pkcheck`) is the same in both projects and does not change.
 
@@ -196,7 +196,7 @@ The planned features that both projects have become one issue each in `OpenHATOS
 - **Rust.** Edition 2024, resolver 3, and one MSRV for the two workspaces. EEP uses 1.96 and MDM uses 1.88. The higher value, 1.96, is the proposal.
 - **Lints.** `unsafe_code = "forbid"` and clippy `pedantic` in both workspaces (the two projects have the same settings).
 - **Supply chain.** Merge the two `deny.toml` files and the two `supply-chain/` (cargo-vet) folders. Keep the `openssl-sys` ban.
-- **CI.** One set of workflows with jobs for `client/`, `server/`, `server/console/` and `web/`. Keep bessemer, zizmor, CodeQL, the PR title check, release-plz and the release workflow. Make a decision about Sonar, Snyk and CodeRabbit (MDM uses them, EEP does not).
+- **CI.** One set of workflows with jobs for `client/`, `server/`, `server/console/` and `web/`. Keep bessemer, zizmor, CodeQL, the PR title check, release-plz and the release workflow. Keep Sonar, Snyk and CodeRabbit from MDM, and use them for all of `zorva`.
 - **Agent skills.** Merge `mdm-backlog` and `eep-backlog` into one `zorva-backlog` skill.
 - **Root `justfile`.** Recipes that call the recipes of each workspace.
 
@@ -204,11 +204,11 @@ The planned features that both projects have become one issue each in `OpenHATOS
 
 - **Client without a server:** EEP already operates without a server. MDM operates offline from the last bundle, but it needs a first enrolment. RFC-0001-R3 adds a local policy file, so that the full client operates without a server.
 - **Self-hosting:** The unified server needs one PostgreSQL database and one process. This is less than two servers. The single-host deployment (MDM #79) applies to all functions.
-- **Transparency to the device user:** The GUI and `zorva status` show the enrolment state, the policy, the protection state and the isolation state in one place.
+- **Transparency to the device user:** The GUI and `zorva-cli status` show the enrolment state, the policy, the protection state and the isolation state in one place.
 - **License zone:**
-  - `client/`: `zorva-core`, `zorva-ipc`, `zorva-protect`, `zorva-mesh`, `zorva-agent`, `zorva-cli`, `zorva-gui`. All are MIT OR Apache-2.0 at this time in the source projects.
-  - `server/`: `zorva-server`, `zorva-relay`, the console, the Helm chart and the Dockerfile. These become AGPL-3.0-or-later.
-  - Changes: `eep-api` and the EEP console are AGPL-3.0-only, and `mdm-relay` is MIT OR Apache-2.0. The copyright holder must agree to the change of these licenses (section 13).
+  - `client/`: `zorva-core`, `zorva-ipc`, `zorva-protect`, `zorva-mesh`, `zorva-agent`, `zorva-cli`, `zorva`. All are MIT OR Apache-2.0 at this time in the source projects.
+  - `server/`: `zorva-server`, `zorva-relay`, the console, the Helm chart and the Dockerfile. These use AGPL-3.0-only.
+  - Changes: `eep-api` and the EEP console are AGPL-3.0-only already. `mdm-api` and the MDM console change from AGPL-3.0-or-later to AGPL-3.0-only. `mdm-relay` is MIT OR Apache-2.0 at this time (section 13).
   - No client crate depends on a server crate (RFC-0001-R10). The server uses `zorva-core` for the shared types.
 
 ## 8. Security and privacy
@@ -253,12 +253,19 @@ The planned features that both projects have become one issue each in `OpenHATOS
 
 ## 13. Unresolved questions
 
-- **Names.** Are `zorvad`, `zorva`, `zorva-gui`, `zorva-server` and the `zorva-*` crate names correct? Will the project publish the crates to crates.io? Both projects set `publish = true` at this time.
-- **Licenses.** Does the copyright holder agree to change `eep-api` and the EEP console from AGPL-3.0-only to AGPL-3.0-or-later? Does `zorva-relay` become AGPL-3.0-or-later, or does it stay MIT OR Apache-2.0?
-- **Freeze time.** When does the freeze start? An agent session is active in `mdm` at this time.
+Decisions made on 2026-12-08:
+
+- **Names.** The GUI crate and binary are `zorva`. The CLI crate and binary are `zorva-cli`. The other crates and binaries use the `zorva-*` names of section 6.1. The agent binary is `zorvad`.
+- **Publication.** The project publishes the crates to crates.io.
+- **Server license.** The server zone uses AGPL-3.0-only. This applies to `zorva-server`, the console and the server deployment files.
+- **Local store.** The agent keeps all its local data in SQLite.
+- **Services.** Zorva uses Sonar, Snyk and CodeRabbit.
+
+Questions that stay open:
+
+- **Relay license.** `mdm-relay` forwards encrypted WireGuard traffic between two devices that cannot connect directly. Does `zorva-relay` use AGPL-3.0-only with the server, or MIT OR Apache-2.0?
+- **Freeze time.** The freeze date is not set. When it is set, compare this RFC with the state of `mdm` and `EEP` at that time, and update it. Work continues in both projects at this time.
 - **Mesh.** Do the mesh branches (MDM #34–#39) merge into `mdm` before the freeze, or are they ported to `zorva` after the merge?
-- **Local store.** Does the agent use SQLite for all local state, or only for events?
-- **Services.** Does Zorva use Sonar, Snyk and CodeRabbit?
 
 ## 14. Future possibilities
 
@@ -273,7 +280,7 @@ Each phase is one milestone in `OpenHATOS/zorva`.
 
 | Phase | Work | Done when |
 |-------|------|-----------|
-| 0. Decisions and freeze | Answer section 13. Write ADRs for the base, the firewall owner, the DNS owner and the MSRV. Push all branches, merge or park open PRs, tag `mdm-final` and `eep-final`. | ADRs accepted. Tags exist. |
+| 0. Decisions and freeze | Answer the open questions in section 13. Compare this RFC with the current state of `mdm` and `EEP`, and update it. Write ADRs for the base, the firewall owner, the DNS owner and the MSRV. Push all branches, merge or park open PRs, tag `mdm-final` and `eep-final`. | ADRs accepted. Tags exist. |
 | 1. Repository and backlog | Import the two histories. Move the crates into `client/` and `server/` with the old names. Set up CI, `deny.toml`, cargo-vet and the `justfile`. Move issues, milestones and wiki pages. | `just ci` passes for both workspaces. Issues are in `zorva`. |
 | 2. Core and agent base | Rename the MDM crates to `zorva-*`. Merge `eep-core` into `zorva-core` and the EEP local client into `zorva-ipc`. Merge the CLIs and GUIs. Merge the Polkit, systemd and SELinux files. | The MDM VM test passes with the new names. |
 | 3. Protection module | Move the EEP engines into `zorva-protect`. Start them from `zorvad`. Add the `protection` policy section, the local policy file and the event sync. Move `eep-api` fleet status into `zorva-server`. | The EEP VM tests pass against `zorvad`. |
