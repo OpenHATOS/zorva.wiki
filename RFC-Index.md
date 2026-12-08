@@ -1,0 +1,9 @@
+# RFC index
+
+RFCs are design proposals. Make each RFC from the
+[RFC template](https://github.com/OpenHATOS/zorva/blob/main/docs/templates/RFC-Template.md).
+Use the next free number.
+
+| RFC | Title | Status | Summary |
+|-----|-------|--------|---------|
+| [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) | Unify MDM and EEP into Zorva | draft | Move `OpenHATOS/mdm` and `OpenHATOS/EEP` into one agent, one server and one console in this repository. |

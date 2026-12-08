@@ -1,0 +1,283 @@
+# RFC-0001: Unify MDM and EEP into Zorva
+
+- **Status:** draft
+- **Date:** 2026-12-08
+- **Authors:** OpenHATOS maintainers
+- **Reviewers:** {names}
+- **PRD:** None. [Mission, vision and purpose](https://github.com/OpenHATOS/zorva/blob/main/docs/MISSION.md) gives the product need.
+- **Target milestones:** to be made in `OpenHATOS/zorva` (see section 15)
+- **Tracking issues:** to be made in `OpenHATOS/zorva`
+- **Background research:** [OpenHATOS/mdm wiki](https://github.com/OpenHATOS/mdm/wiki), [OpenHATOS/EEP wiki](https://github.com/OpenHATOS/EEP/wiki)
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+"OPTIONAL" in this document are to be interpreted as described in BCP 14
+[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119)
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when,
+they appear in all capitals, as shown here.
+
+## 1. Summary
+
+This RFC moves two projects into `OpenHATOS/zorva`: `OpenHATOS/mdm` (device management and compliance) and `OpenHATOS/EEP` (endpoint protection). The result is one product. Each device has one agent, one CLI and one GUI. The administrator has one server, one console, one enrolment and one policy. The MDM code gives the shared base: identity, enrolment, signed policy, check framework, server and console. The EEP detection engines become a protection module in the same agent. The WireGuard mesh work from MDM becomes the VPN module.
+
+## 2. Motivation
+
+The two projects started separately, but they overlap in most of their infrastructure. Each project has, or plans, its own version of these items:
+
+| Item | MDM | EEP |
+|------|-----|-----|
+| Root agent service | `mdm-serviced` | `eep-service` |
+| Local IPC | axum over a Unix socket, SO_PEERCRED, Polkit | axum over a Unix socket, SO_PEERCRED, Polkit |
+| CLI and GUI | `mdm`, `mdm-gui` (Iced 0.13) | `eep-cli`, `eep-gui` (Iced 0.13) |
+| Server API | `mdm-api` (axum, PostgreSQL) | `eep-api` (axum, memory only) |
+| Admin console | Nuxt 3 | Nuxt 4 |
+| Enrolment and device identity | mTLS, Ed25519 CSR, TPM-sealed seed (done) | mTLS and PKI (planned, EEP #29) |
+| Admin authentication | Passkey, OIDC, roles, audit (done) | OIDC, RBAC, tenancy (planned, EEP #32) |
+| Signed content | Ed25519 signed policy bundles | Ed25519 signed feed bundles |
+| Fleet policy and rollout rings | Planned (MDM #33) | Planned (EEP #31) |
+| Remote commands | Planned (MDM #32) | Planned (EEP #30) |
+| Host isolation | firewalld (MDM #24) | nftables (done) |
+| USB control | usbguard (MDM #25) | Planned (EEP #21) |
+| Execution allowlisting and file integrity | AIDE, fapolicyd (MDM #75) | Planned (EEP #22, #23) |
+| CIS and security posture | Check packs (MDM #23, #68) | Planned (EEP #25) |
+| DNS control | DoT and MagicDNS (MDM #29, #38) | DNS sinkhole and DNS-bypass block (done) |
+
+Two agents on one device would compete for the firewall, DNS, Polkit and system resources. Two servers and two consoles would double the work of the administrator, who is often one person in a family or a small business. The EEP research ("one light agent") and MDM RFC-0001 ("single-agent imperative") both recommend one agent. The [mission](https://github.com/OpenHATOS/zorva/blob/main/docs/MISSION.md) asks for a tool that is simple for the small administrator.
+
+## 3. Goals and non-goals
+
+### Goals
+
+- One agent, one IPC API, one CLI and one GUI on each device.
+- One server, one database, one console, one enrolment and one signed policy.
+- Keep all implemented features of MDM and EEP, and the tests for them.
+- Keep the git history of both projects, so that `git blame` and authorship stay correct.
+- Move the open issues, the milestones and the wiki research into `OpenHATOS/zorva`.
+- Remove the duplicate items in the table in section 2.
+
+### Non-goals
+
+- New features. This RFC moves and merges code. New features follow in their own RFCs.
+- Support for operating systems other than Fedora Workstation 45. Both projects support only Fedora 45 at this time.
+- A final design for the security event model (for example OCSF). This RFC keeps the EEP event model and makes it available to the server.
+
+## 4. Requirements
+
+| ID | Requirement | Implements |
+|----|-------------|------------|
+| RFC-0001-R1 | The Zorva client SHALL install one privileged agent service on a device. | Section 3 |
+| RFC-0001-R2 | The agent SHALL give the device management, compliance, protection and VPN functions through one local IPC API. | Section 3 |
+| RFC-0001-R3 | While the agent is not enrolled, the agent SHALL apply a local policy file and SHALL operate all protection functions. | MISSION principle 1 |
+| RFC-0001-R4 | While the agent has no connection to the server, the agent SHALL apply the last verified policy bundle and SHALL keep reports until the connection is available. | MISSION principle 1 |
+| RFC-0001-R5 | The agent SHALL verify the signature of each policy bundle and each threat feed bundle with one signing library before it applies the bundle. | Section 2 |
+| RFC-0001-R6 | When the agent isolates the host, the agent SHALL keep the connection to the Zorva server open. | Section 2 |
+| RFC-0001-R7 | The agent SHALL be the only component that writes Zorva firewall rules and Zorva DNS configuration on the device. | Section 2 |
+| RFC-0001-R8 | The server SHALL keep devices, check results, security events and policy in one database. | Section 3 |
+| RFC-0001-R9 | The server SHALL accept device data only from devices that have an enrolled mTLS identity. | Section 2 |
+| RFC-0001-R10 | Crates in `client/` SHALL NOT depend on crates in `server/`. | AGENTS.md rule 2 |
+| RFC-0001-R11 | The migration SHALL keep the git history of `OpenHATOS/mdm` and `OpenHATOS/EEP`. | Section 3 |
+| RFC-0001-R12 | Each migrated feature SHALL keep its unit tests and its VM end-to-end tests. | Section 3 |
+
+## 5. Guide-level explanation
+
+### For a user
+
+A user installs one package, `zorva`. The package installs the agent `zorvad`, the command `zorva` and the desktop application `zorva-gui`. The user does not need a server. The agent protects the device and checks it against a local check pack immediately.
+
+```text
+$ zorva status
+Agent:        running (not enrolled, local policy)
+Compliance:   Essentials pack, 2 checks failed
+Protection:   on (feeds updated 2026-12-08)
+Isolation:    off
+VPN:          not configured
+```
+
+The commands of the two previous CLIs become subcommands of `zorva`:
+
+| Previous command | New command |
+|------------------|-------------|
+| `mdm status` | `zorva status` |
+| `mdm enroll`, `mdm sync`, `mdm unenroll` | `zorva enroll`, `zorva sync`, `zorva unenroll` |
+| `mdm packages`, `mdm flatpaks`, `mdm firmware` | `zorva inventory packages`, `... flatpaks`, `... firmware` |
+| `eep-cli scan`, `eep-cli quarantine ...` | `zorva protect scan`, `zorva protect quarantine ...` |
+| `eep-cli rules ...`, `eep-cli feeds update` | `zorva protect rules ...`, `zorva protect feeds update` |
+| `eep-cli isolate`, `eep-cli unisolate` | `zorva isolate`, `zorva unisolate` |
+| `eep-cli rollback ...` | `zorva protect rollback ...` |
+| `eep-cli events`, `eep-cli persistence` | `zorva protect events`, `zorva protect persistence` |
+
+The GUI has one window with the tabs Overview, Compliance, Protection (events, quarantine, rules), Network and Settings. The GNOME notifier and tray icon from EEP stay.
+
+### For an administrator
+
+The administrator installs one server, `zorva-server`, with one PostgreSQL database and one console. A device enrols one time. After that, the console shows the compliance state, the security events and the VPN state of the device on one page. One policy bundle sets the check packs, the protection settings and the network access of each device.
+
+## 6. Reference-level explanation
+
+### 6.1 Repository layout and crates
+
+The names in this table are proposals (see section 13).
+
+| New crate | Workspace | Source | Binary |
+|-----------|-----------|--------|--------|
+| `zorva-core` | `client/` | `mdm-core` and `eep-core` | none |
+| `zorva-ipc` | `client/` | `mdm-ipc` and the local client part of `eep-client` | none |
+| `zorva-protect` | `client/` | Engines from `eep-service`: `scanner/`, `feeds.rs`, `feed_store.rs`, `detection/`, `recovery/`, `network/` | none |
+| `zorva-mesh` | `client/` | Agent parts of the MDM mesh branches (#36 WireGuard, #38 MagicDNS) | none |
+| `zorva-agent` | `client/` | `mdm-service`, with `zorva-protect` and `zorva-mesh` as modules | `zorvad` |
+| `zorva-cli` | `client/` | `mdm-cli` and `eep-cli` | `zorva` |
+| `zorva-gui` | `client/` | `mdm-gui` and `eep-gui` | `zorva-gui` |
+| `zorva-server` | `server/` | `mdm-api`, plus the fleet status view of `eep-api` | `zorva-server` |
+| `zorva-relay` | `server/` | `mdm-relay` (MDM branch #37) | `zorva-relay` |
+| Console | `server/console/` | MDM `web/` (Nuxt), plus the EEP dashboard | static files |
+
+Other parts move as follows:
+
+- `client/deploy/`: the systemd unit, the Polkit policy, the SELinux module and the `.desktop` files. The Polkit actions merge into the `org.openhatos.zorva.*` namespace. The systemd unit gets the union of the capabilities of the two services. The SELinux module from MDM gets the rules that the EEP engines need (nftables, tracefs, Btrfs, fanotify).
+- `server/deploy/`: one Dockerfile, one Helm chart, and the single-host deployment (MDM #79).
+- `tests/vm/`: the MDM two-VM test (server and client) and the 13 EEP guest tests in one harness.
+- Runtime paths: `/run/zorva/zorva.sock`, `/var/lib/zorva/`, `/etc/zorva/`.
+
+### 6.2 Agent
+
+`zorva-agent` starts from `mdm-service`, because `mdm-service` already has enrolment, identity, signed policy, offline reconciliation and the check engine. The agent adds these parts from EEP:
+
+- **Protection module.** The agent starts the EEP engines from `zorva-protect`: the download scanner, YARA, archive scan, quarantine, threat feeds, process lineage, ransomware canaries, Btrfs rollback and persistence audit. The policy bundle gets a `protection` section that sets the engines. A local policy file can set the same section (RFC-0001-R3).
+- **Event store.** The agent keeps security events in SQLite (`rusqlite`, from EEP). The agent sends new events to the server in the sync call. This replaces the unauthenticated EEP heartbeat (RFC-0001-R9).
+- **Feeds.** EEP signed feed bundles and MDM signed policy bundles use one Ed25519 signing and verification module in `zorva-core` (RFC-0001-R5). Feeds keep their versioned snapshots and rollback.
+- **IPC.** The IPC routes of the two services merge under `/v1/`. The EEP routes move under `/v1/protect/`. The authorization model (SO_PEERCRED and `pkcheck`) is the same in both projects and does not change.
+
+### 6.3 Firewall, isolation and DNS
+
+The two projects change the same system settings in different ways. A single owner for each setting is necessary (RFC-0001-R7):
+
+- **Firewall.** The agent owns one nftables table, `inet zorva`. Each module (protection, isolation, mesh) has its own chains in the table. The agent replaces the table atomically. The agent does not use firewalld for its own rules. An ADR records this decision and the effect on MDM #24.
+- **Isolation.** One isolation function replaces the EEP nftables isolation and the MDM firewalld isolation. While a host is isolated, the agent permits loopback traffic, the connection to the Zorva server and the mesh interface, and blocks all other traffic (RFC-0001-R6). The ransomware canary and an administrator command can both start isolation.
+- **DNS.** One local DNS stub replaces the EEP sinkhole (`127.0.0.55`) and the MDM MagicDNS stub (`100.100.100.100`). The stub answers mesh names, applies the block lists, and sends other queries to the upstream resolver that the policy sets. The DNS-bypass rules from EEP stay, but they permit the stub and the mesh DNS. An ADR records this decision.
+
+### 6.4 Server and console
+
+`zorva-server` starts from `mdm-api`, because `mdm-api` has the PostgreSQL store, enrolment, admin authentication and the check results. The server adds:
+
+- tables and API routes for security events, quarantine summaries and threat feed versions,
+- the `protection` section of the policy bundle,
+- the fleet status data that `eep-api` gives at this time.
+
+The console starts from the MDM console, because it has login, setup and device pages. The EEP dashboard data (alerts per endpoint) goes into the fleet list and the device page. The console moves to Nuxt 4 (MDM PR #5) before the merge of the EEP pages.
+
+### 6.5 Overlap of planned features
+
+The planned features that both projects have become one issue each in `OpenHATOS/zorva`:
+
+| Feature | MDM issue | EEP issue | Result |
+|---------|-----------|-----------|--------|
+| Host isolation | #24 | done in EEP | One isolation function (section 6.3) |
+| USB control | #25 | #21 | One check provider and one enforcement through usbguard |
+| Allowlisting and file integrity | #75 | #22, #23 | One check provider for AIDE and fapolicyd, plus EEP FIM events |
+| CIS and SELinux posture | #23, #68 | #25 | Check packs. Close EEP #25 |
+| Package vulnerabilities | #18, #19 | #24 | One inventory, and CVE matching as a new check |
+| Fleet policy and rollout rings | #33 | #31 | One issue |
+| Remote commands | #32 | #30 | One signed command queue |
+| Enrolment and PKI | done (#14) | #29 | Close EEP #29 |
+| Admin authentication | done (#62) | #32 | Keep tenancy from EEP #32 as a new issue |
+
+### 6.6 Migration procedure
+
+1. **Freeze.** Stop new feature work in `mdm` and `EEP`. Push all local branches to their remotes so that nothing is lost. At this time, MDM has 48 local branches, and many of them are not on the remote, including all the mesh work. Merge the open feature PRs that are ready (MDM #85, #86; EEP #57), or keep them as branches to port later. Tag `mdm-final` and `eep-final`.
+2. **Import the history.** For each project, make a copy of the repository, and use `git filter-repo --to-subdirectory-filter import/<project>` on it. Merge each copy into `zorva` with `--allow-unrelated-histories`.
+3. **Move the code.** Use `git mv` to move each crate into `client/` or `server/` as section 6.1 shows. Rename the crates and binaries in separate commits, so that the history of each file stays easy to follow.
+4. **Merge the code.** Merge the crates in the sequence of section 15. After each step, `just ci` and the VM tests must pass.
+5. **Move the issues.** Move the open issues with `gh issue transfer`. This keeps the comments. Make the milestones again in `zorva` (milestones do not transfer). Add area labels: `area:compliance`, `area:protection`, `area:mesh`, `area:server`, `area:console`. Close the duplicate issues of section 6.5 with a link to the issue that stays.
+6. **Move the wiki.** Copy the research pages, the `Ref-` pages and `compliance/pdfs/` to the Zorva wiki. Give MDM RFC-0001 and RFC-0002 new Zorva numbers, and add the line "Previously OpenHATOS/mdm RFC-000N" to each. Add them to `RFC-Index`.
+7. **Archive.** Replace the README of `mdm` and `EEP` with a link to `zorva`, then archive the two repositories on GitHub.
+
+### 6.7 Tooling
+
+- **Rust.** Edition 2024, resolver 3, and one MSRV for the two workspaces. EEP uses 1.96 and MDM uses 1.88. The higher value, 1.96, is the proposal.
+- **Lints.** `unsafe_code = "forbid"` and clippy `pedantic` in both workspaces (the two projects have the same settings).
+- **Supply chain.** Merge the two `deny.toml` files and the two `supply-chain/` (cargo-vet) folders. Keep the `openssl-sys` ban.
+- **CI.** One set of workflows with jobs for `client/`, `server/`, `server/console/` and `web/`. Keep bessemer, zizmor, CodeQL, the PR title check, release-plz and the release workflow. Make a decision about Sonar, Snyk and CodeRabbit (MDM uses them, EEP does not).
+- **Agent skills.** Merge `mdm-backlog` and `eep-backlog` into one `zorva-backlog` skill.
+- **Root `justfile`.** Recipes that call the recipes of each workspace.
+
+## 7. Mission alignment
+
+- **Client without a server:** EEP already operates without a server. MDM operates offline from the last bundle, but it needs a first enrolment. RFC-0001-R3 adds a local policy file, so that the full client operates without a server.
+- **Self-hosting:** The unified server needs one PostgreSQL database and one process. This is less than two servers. The single-host deployment (MDM #79) applies to all functions.
+- **Transparency to the device user:** The GUI and `zorva status` show the enrolment state, the policy, the protection state and the isolation state in one place.
+- **License zone:**
+  - `client/`: `zorva-core`, `zorva-ipc`, `zorva-protect`, `zorva-mesh`, `zorva-agent`, `zorva-cli`, `zorva-gui`. All are MIT OR Apache-2.0 at this time in the source projects.
+  - `server/`: `zorva-server`, `zorva-relay`, the console, the Helm chart and the Dockerfile. These become AGPL-3.0-or-later.
+  - Changes: `eep-api` and the EEP console are AGPL-3.0-only, and `mdm-relay` is MIT OR Apache-2.0. The copyright holder must agree to the change of these licenses (section 13).
+  - No client crate depends on a server crate (RFC-0001-R10). The server uses `zorva-core` for the shared types.
+
+## 8. Security and privacy
+
+- **Smaller attack surface.** One privileged service is less code with root access than two. The merged systemd unit has more capabilities than each previous unit. The SELinux module and the systemd hardening must limit each capability to the module that needs it. Do a review of the capability list before the release.
+- **Unauthenticated data.** The EEP heartbeat has no authentication. The merge removes it. All device data goes through the mTLS sync of MDM (RFC-0001-R9).
+- **Signing keys.** Policy bundles and feed bundles use one verification module, but they SHOULD use different signing keys, so that a feed key cannot sign a policy.
+- **Isolation.** Isolation that blocks the server connection prevents remote recovery. RFC-0001-R6 prevents this.
+- **Collected data.** Security events can contain file paths, process command lines and host names. The server keeps them for a time that the administrator sets. The console shows the user what data the agent sends.
+
+## 9. Testing
+
+- Each migration step keeps the unit tests of the moved code. `just ci` runs for both workspaces.
+- The VM harness runs the MDM server-and-client test and the 13 EEP guest tests. New VM tests:
+  - Isolation with a server connection that stays open (RFC-0001-R6).
+  - DNS: the stub answers a mesh name and blocks a name from a feed.
+  - An unenrolled agent applies a local policy file (RFC-0001-R3).
+  - Events go from the agent to the server through the mTLS sync (RFC-0001-R9).
+- A CI check makes sure that no crate in `client/` depends on a crate in `server/` (RFC-0001-R10).
+
+## 10. Drawbacks
+
+- The freeze stops feature work for some time. MDM has a large quantity of work in local branches that must be pushed, merged or ported first.
+- The rename of crates, binaries, paths and Polkit actions breaks existing test installations. There are no releases and no tags at this time, so the effect is small.
+- A larger agent has more failure modes in one process. A failure in a protection engine must not stop the compliance engine. The agent must isolate each module in its own task, and restart a module that fails.
+
+## 11. Rationale and alternatives
+
+- **Keep two products that share crates.** This removes duplicate code, but the device still gets two agents that compete for the firewall and DNS. The administrator still has two consoles. Rejected.
+- **Use EEP as the base.** EEP has more detection engines, but it has no enrolment, no database and no admin authentication. MDM has the infrastructure that is more difficult to replace. Rejected.
+- **Start Zorva from new code.** This loses tested code and history. Rejected.
+- **Copy the code without history.** This is easier, but it loses authorship and blame. `git filter-repo` keeps the history at a small cost. Rejected.
+- **If the project does not merge:** each planned feature in section 6.5 is done two times, and the two agents must coordinate the firewall and DNS through a new interface.
+
+## 12. Prior art
+
+- **Microsoft Intune and Defender for Endpoint** started as two products and became one onboarding, one portal and one device record. Device compliance uses the Defender risk level. This shows the value of one device record for compliance and protection.
+- **CrowdStrike Falcon and SentinelOne** use one agent with modules that the administrator turns on with policy. The research in the EEP wiki recommends this model.
+- **Wazuh** combines file integrity, configuration assessment and threat detection in one agent and one server.
+- **FleetDM with osquery** combines device management and security queries in one agent.
+- **Tailscale** shows how device posture can control network access. MDM RFC-0001 uses this.
+
+## 13. Unresolved questions
+
+- **Names.** Are `zorvad`, `zorva`, `zorva-gui`, `zorva-server` and the `zorva-*` crate names correct? Will the project publish the crates to crates.io? Both projects set `publish = true` at this time.
+- **Licenses.** Does the copyright holder agree to change `eep-api` and the EEP console from AGPL-3.0-only to AGPL-3.0-or-later? Does `zorva-relay` become AGPL-3.0-or-later, or does it stay MIT OR Apache-2.0?
+- **Freeze time.** When does the freeze start? An agent session is active in `mdm` at this time.
+- **Mesh.** Do the mesh branches (MDM #34–#39) merge into `mdm` before the freeze, or are they ported to `zorva` after the merge?
+- **Local store.** Does the agent use SQLite for all local state, or only for events?
+- **Services.** Does Zorva use Sonar, Snyk and CodeRabbit?
+
+## 14. Future possibilities
+
+- An event model based on OCSF, and Sigma rules mapped to MITRE ATT&CK (EEP #27, #28).
+- Device risk from protection events as an input to compliance and to mesh access grants.
+- The server-side analysis pipeline of EEP v0.7 to v0.9 (sample vault, sandbox, threat graph) as optional server modules.
+- Other operating systems.
+
+## 15. Implementation plan
+
+Each phase is one milestone in `OpenHATOS/zorva`.
+
+| Phase | Work | Done when |
+|-------|------|-----------|
+| 0. Decisions and freeze | Answer section 13. Write ADRs for the base, the firewall owner, the DNS owner and the MSRV. Push all branches, merge or park open PRs, tag `mdm-final` and `eep-final`. | ADRs accepted. Tags exist. |
+| 1. Repository and backlog | Import the two histories. Move the crates into `client/` and `server/` with the old names. Set up CI, `deny.toml`, cargo-vet and the `justfile`. Move issues, milestones and wiki pages. | `just ci` passes for both workspaces. Issues are in `zorva`. |
+| 2. Core and agent base | Rename the MDM crates to `zorva-*`. Merge `eep-core` into `zorva-core` and the EEP local client into `zorva-ipc`. Merge the CLIs and GUIs. Merge the Polkit, systemd and SELinux files. | The MDM VM test passes with the new names. |
+| 3. Protection module | Move the EEP engines into `zorva-protect`. Start them from `zorvad`. Add the `protection` policy section, the local policy file and the event sync. Move `eep-api` fleet status into `zorva-server`. | The EEP VM tests pass against `zorvad`. |
+| 4. Shared system settings | One `inet zorva` table, one isolation function, one DNS stub, one signing module. Close the duplicate issues of section 6.5. | VM tests for isolation and DNS pass. |
+| 5. Console | Nuxt 4, the protection pages and the event views. | The administrator can see compliance and events of a device on one page. |
+| 6. Mesh | Port the MDM mesh branches into `zorva-mesh`, `zorva-relay` and the server. | MDM milestone 6 work is in `zorva` and the mesh VM tests pass. |
+| 7. Archive | Archive `mdm` and `EEP`. Publish the user and administrator documentation on the website. | The two repositories are archived. |
