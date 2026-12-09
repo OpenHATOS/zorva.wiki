@@ -343,6 +343,12 @@ The release includes the source commit and SHA-256 checksums for the two RPMs.
 The hosted checks passed after updates to the CI scan and README.
 The release uses the same source and test inputs as the VM run.
 
+### Fedora tests after 0.1.0
+
+The packaged standalone CLI can create and list Btrfs snapshots and restore a file.
+The [Fedora test](https://github.com/OpenHATOS/zorva/blob/6d6db00/tests/e2e/qemu/run-e2e.sh) checks all three actions.
+It also checks that the agent rejects snapshot listing and restore for a user without root access.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
