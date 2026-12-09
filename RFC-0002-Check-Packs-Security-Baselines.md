@@ -95,7 +95,9 @@ The server stores result summaries for compliance reports and retains result cha
 - The Fedora test verifies that three firewall remediation failures suspend enforcement.
 - The test removes the fault and verifies that enforcement stays suspended.
 - The test verifies that a new pack preview and confirmation let the agent enforce the check again.
-- Check exception expiry and exported report data against the same test fleet.
+- The PostgreSQL test verifies that a group exception removes a check failure from the fleet count until the exception expires.
+- The Fedora two-VM test verifies that the fleet compliance report includes the enrolled devices.
+- Check exported report data against the same test fleet.
 
 ## 10. Drawbacks
 
