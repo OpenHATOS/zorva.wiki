@@ -335,6 +335,14 @@ The relay uses expiring device credentials.
 The release test blocks direct WireGuard traffic to verify use of the packaged relay.
 The release test exports the two RPMs, their SHA-256 checksums, and the source commit only after a pass.
 
+### First Fedora release
+
+[Zorva 0.1.0](https://github.com/OpenHATOS/zorva/releases/tag/v0.1.0) contains the Fedora 45 x86-64 agent and server RPMs.
+The two-VM test passed at source commit `9479158bee7e54aac434f55aa302fd79e0ddcfeb`.
+The release includes the source commit and SHA-256 checksums for the two RPMs.
+The hosted checks passed after updates to the CI scan and README.
+The release uses the same source and test inputs as the VM run.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
