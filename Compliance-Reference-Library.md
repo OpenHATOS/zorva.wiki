@@ -1,6 +1,7 @@
 # Compliance Reference Library
 
 Source: [OpenHATOS MDM wiki](https://github.com/OpenHATOS/mdm/wiki/Compliance-Reference-Library).
+Source revision in `OpenHATOS/mdm.wiki` is `b50cd24d760c190bf60ed648b3b73c638556ced7`.
 
 This page indexes the source documents behind the OpenHATOS compliance research on U.S. DoD (now also called Department of War, DoW) and NIST requirements.
 
