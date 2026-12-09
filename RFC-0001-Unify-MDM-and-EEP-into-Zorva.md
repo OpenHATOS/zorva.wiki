@@ -366,6 +366,13 @@ The Fedora test uses `mdm protect rules` on a standalone device.
 The test verifies that a user with root access can add, list, and remove rules.
 The test verifies that an allow rule takes priority over a DNS block rule.
 
+### Compose and Quadlet
+
+The Fedora 45 guest test starts the same server image with Compose and Quadlet.
+The test verifies PostgreSQL readiness, certificate validation, and access to the console.
+The test also verifies that the server uses the same policy signing key after a restart.
+See the [administrator deployment guide](https://openhatos.github.io/zorva/admin/overview/#run-the-server-with-compose-or-quadlet).
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
