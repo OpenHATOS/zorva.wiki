@@ -1,0 +1,122 @@
+# RFC-0002: Check Packs for Security Baselines
+
+- **Status:** draft
+- **Date:** 2026-12-09
+- **Authors:** OpenHATOS maintainers
+- **Reviewers:** Pending
+- **PRD:** None
+- **Target milestones:** [Foundations](https://github.com/OpenHATOS/zorva/milestone/1)
+- **Tracking issues:** [Check packs epic](https://github.com/OpenHATOS/zorva/issues/5)
+- **Background research:** [Compliance overview](Compliance-Overview), [reference library](Compliance-Reference-Library)
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+"OPTIONAL" in this document are to be interpreted as described in BCP 14
+[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when,
+they appear in all capitals, as shown here.
+
+Previously [OpenHATOS/mdm RFC-0002](https://github.com/OpenHATOS/mdm/wiki/RFC-0002-Check-Packs-Security-Baselines).
+
+## 1. Summary
+
+A check pack selects device checks, parameters and modes for a security baseline.
+A standalone device can evaluate checks from a local policy.
+A managed device can evaluate checks from the last verified policy bundle and send its results to the server.
+
+## 2. Motivation
+
+A small fleet administrator needs a baseline with clear results and fix steps.
+The same check can supply local advice, fleet reports, and a condition for private network access.
+
+## 3. Goals and non-goals
+
+### Goals
+
+- Provide Essentials, Recommended, and Strict packs.
+- Give the user local results and explain proposed changes before enforcement.
+- Keep a record of policy assignments, check result changes, and time-limited exceptions.
+
+### Non-goals
+
+- Certification or an assertion that one pack satisfies every compliance standard.
+
+## 4. Requirements
+
+| ID | Requirement | Implements |
+|----|-------------|------------|
+| RFC-0002-R1 | While a device is standalone, the agent SHALL evaluate checks from its local policy. | Mission principle 1 |
+| RFC-0002-R2 | While the server is unreachable, the agent SHALL evaluate checks from the last verified policy bundle. | RFC-0001-R4 |
+| RFC-0002-R3 | When a pack assignment has invalid check parameters, the server SHALL reject the assignment. | Check packs epic |
+| RFC-0002-R4 | When a check requires confirmation, the agent SHALL show the planned changes before it applies them. | Check packs epic |
+| RFC-0002-R5 | When the enforcement circuit breaker opens for a check, the agent SHALL suspend enforcement of that check. | Check packs epic |
+| RFC-0002-R6 | While a check exception is active, the server SHALL exclude the excepted failure from compliance scoring. | Check packs epic |
+
+## 5. Guide-level explanation
+
+Use `mdm checks list` to read local check results.
+Use the status output to identify the current policy and the check catalog to identify available checks.
+Assign a pack at the server to apply the same baseline to managed devices.
+Use report mode first to see which checks fail.
+
+## 6. Reference-level explanation
+
+The imported `mdm-core` crate defines check settings and results.
+The agent registers check providers and runs them through local reconciliation.
+The server validates pack assignments, signs device policy, and stores check results.
+The source includes enforcement preview, confirmation, a circuit breaker, exception expiry, and compliance reports.
+The Fedora release test verifies a local report policy before enrolment and a server policy after enrolment.
+The complete pack and enforcement matrix needs a separate VM test.
+
+## 7. Mission alignment
+
+- **Client without a server.** The agent can evaluate local policy on a standalone device.
+- **Self-hosting.** The server uses its PostgreSQL database for pack assignments, results, and audit records.
+- **Transparency to the device user.** The local CLI shows results and fix steps.
+- **License zone.** Client check types and providers use MIT OR Apache-2.0. The server uses AGPL-3.0-only.
+
+## 8. Security and privacy
+
+The agent verifies signed policy before it accepts remote check settings.
+Confirmation and the circuit breaker limit changes to protected system settings.
+The server stores result summaries for compliance reports and retains result changes for audit.
+
+## 9. Testing
+
+- Server tests cover assignment validation, result history, exception expiry, and report exports.
+- Agent tests cover provider behavior, offline reconciliation, and enforcement guardrails.
+- Extend the Fedora test to check each built-in pack, preview, confirmation, and circuit-breaker recovery.
+- Check exception expiry and exported report data against the same test fleet.
+
+## 10. Drawbacks
+
+Pack defaults need maintenance when Fedora changes.
+Some checks need system privileges or apply to a limited set of devices.
+
+## 11. Rationale and alternatives
+
+A pack gives administrators a common starting point and still permits per-check parameters.
+Individual rules give precise control but take more time to set up.
+The provider catalog gives one interface for both approaches.
+
+## 12. Prior art
+
+The [compliance reference library](Compliance-Reference-Library) describes control catalogs and machine-readable configuration guidance.
+The MDM RFC describes the original provider model and pack defaults.
+
+## 13. Unresolved questions
+
+- How long must the server keep check result history?
+- Which pack and exception operations need dedicated console screens?
+- Which remaining workflows need a packaged Fedora test before this RFC can move to implemented?
+
+## 14. Future possibilities
+
+Signed pack exchange between fleets can be a separate proposal.
+
+## 15. Implementation plan
+
+1. Confirm the default settings of the three built-in packs.
+2. Complete the Fedora VM matrix for check enforcement and exceptions.
+3. Check the console and CLI against the documented administrator and device user workflows.
+4. Record the results in the check packs epic.
