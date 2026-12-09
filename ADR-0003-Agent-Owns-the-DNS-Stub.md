@@ -8,7 +8,7 @@
 
 ## Context and Problem Statement
 
-EEP runs a DNS sinkhole on `127.0.0.55` and blocks DNS over HTTPS and DNS over TLS. MDM plans a MagicDNS stub on `100.100.100.100` with split DNS in systemd-resolved (MDM #38). Two stubs would compete for the resolver settings. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) requires one owner for the Zorva DNS configuration (RFC-0001-R7).
+EEP runs a DNS sinkhole on `127.0.0.55` and blocks DNS over HTTPS and DNS over TLS. MDM configures split DNS for mesh names in systemd-resolved on `wg-mdm0` (MDM #38, merged). The code does not fix the stub address. Two stubs would compete for the resolver settings. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) requires one owner for the Zorva DNS configuration (RFC-0001-R7).
 
 ## Decision Drivers
 

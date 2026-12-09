@@ -2,6 +2,7 @@
 
 - **Status:** draft
 - **Date:** 2026-12-08
+- **Last checked against mdm and EEP:** 2026-12-09
 - **Authors:** OpenHATOS maintainers
 - **Reviewers:** {names}
 - **PRD:** None. [Mission, vision and purpose](https://github.com/OpenHATOS/zorva/blob/main/docs/MISSION.md) gives the product need.
@@ -31,17 +32,17 @@ The two projects started separately, but they overlap in most of their infrastru
 | Local IPC | axum over a Unix socket, SO_PEERCRED, Polkit | axum over a Unix socket, SO_PEERCRED, Polkit |
 | CLI and GUI | `mdm`, `mdm-gui` (Iced 0.13) | `eep-cli`, `eep-gui` (Iced 0.13) |
 | Server API | `mdm-api` (axum, PostgreSQL) | `eep-api` (axum, memory only) |
-| Admin console | Nuxt 3 | Nuxt 4 |
+| Admin console | Nuxt 4 (MDM #5, merged) | Nuxt 4 |
 | Enrolment and device identity | mTLS, Ed25519 CSR, TPM-sealed seed (done) | mTLS and PKI (planned, EEP #29) |
 | Admin authentication | Passkey, OIDC, roles, audit (done) | OIDC, RBAC, tenancy (planned, EEP #32) |
 | Signed content | Ed25519 signed policy bundles | Ed25519 signed feed bundles |
-| Fleet policy and rollout rings | Planned (MDM #33) | Planned (EEP #31) |
-| Remote commands | Planned (MDM #32) | Planned (EEP #30) |
-| Host isolation | firewalld (MDM #24) | nftables (done) |
-| USB control | usbguard (MDM #25) | Planned (EEP #21) |
-| Execution allowlisting and file integrity | AIDE, fapolicyd (MDM #75) | Planned (EEP #22, #23) |
-| CIS and security posture | Check packs (MDM #23, #68) | Planned (EEP #25) |
-| DNS control | DoT and MagicDNS (MDM #29, #38) | DNS sinkhole and DNS-bypass block (done) |
+| Fleet policy and rollout rings | Done (MDM #33) | Planned (EEP #31) |
+| Remote commands | Done (MDM #32) | Planned (EEP #30) |
+| Host isolation | firewalld (MDM #24, done) | nftables (done) |
+| USB control | usbguard (MDM #25, done) | Planned (EEP #21) |
+| Execution allowlisting and file integrity | AIDE, fapolicyd (MDM #75, done) | Planned (EEP #22, #23) |
+| CIS and security posture | Check packs (MDM #23, #68, done; epic #61 open) | Planned (EEP #25) |
+| DNS control | DoT and MagicDNS (MDM #29, #38, done) | DNS sinkhole and DNS-bypass block (done) |
 
 Two agents on one device would compete for the firewall, DNS, Polkit and system resources. Two servers and two consoles would double the work of the administrator, who is often one person in a family or a small business. The EEP research ("one light agent") and MDM RFC-0001 ("single-agent imperative") both recommend one agent. The [mission](https://github.com/OpenHATOS/zorva/blob/main/docs/MISSION.md) asks for a tool that is simple for the small administrator.
 
@@ -129,7 +130,7 @@ All crates are published to crates.io. On 2026-12-08, no crate on crates.io had 
 | `zorva-cli` | `client/` | `mdm-cli` and `eep-cli` | `zorva-cli` |
 | `zorva` | `client/` | `mdm-gui` and `eep-gui` | `zorva` |
 | `zorva-server` | `server/` | `mdm-api`, plus the fleet status view of `eep-api` | `zorva-server` |
-| `zorva-relay` | `server/` | `mdm-relay` (MDM issue #37, local branch only) | `zorva-relay` |
+| `zorva-relay` | `server/` | `mdm-relay` (MDM #37, in `main` since MDM #98) | `zorva-relay` |
 | Console | `server/console/` | MDM `web/` (Nuxt), plus the EEP dashboard | static files |
 
 Other parts move as follows:
@@ -152,9 +153,9 @@ Other parts move as follows:
 
 The two projects change the same system settings in different ways. A single owner for each setting is necessary (RFC-0001-R7):
 
-- **Firewall.** The agent owns one nftables table, `inet zorva`. Each module (protection, isolation, mesh) has its own chains in the table. The agent replaces the table atomically. The agent does not use firewalld for its own rules. ADR-0002 records this decision and its effect on MDM #24.
+- **Firewall.** The agent owns one nftables table, `inet zorva`. Each module (protection, isolation, mesh) has its own chains in the table. The agent replaces the table atomically. The agent does not use firewalld for its own rules. ADR-0002 records this decision and its effect on MDM #24. MDM mesh (MDM #36) writes its grant rules to a separate table, `inet mdm_mesh`, on `wg-mdm0`. The migration moves these rules into `inet zorva`.
 - **Isolation.** One isolation function replaces the EEP nftables isolation and the MDM firewalld isolation. While a host is isolated, the agent permits loopback traffic, the connection to the Zorva server and the mesh interface, and blocks all other traffic (RFC-0001-R6). The ransomware canary and an administrator command can both start isolation.
-- **DNS.** One local DNS stub replaces the EEP sinkhole (`127.0.0.55`) and the MDM MagicDNS stub (`100.100.100.100`). The stub answers mesh names, applies the block lists, and sends other queries to the upstream resolver that the policy sets. The DNS-bypass rules from EEP stay, but they permit the stub and the mesh DNS. ADR-0003 records this decision.
+- **DNS.** One local DNS stub replaces the EEP sinkhole (`127.0.0.55`) and the MDM MagicDNS split DNS on `wg-mdm0` (MDM #38). The stub answers mesh names, applies the block lists, and sends other queries to the upstream resolver that the policy sets. The DNS-bypass rules from EEP stay, but they permit the stub and the mesh DNS. ADR-0003 records this decision.
 
 ### 6.4 Server and console
 
@@ -172,29 +173,31 @@ The planned features that both projects have become one issue each in `OpenHATOS
 
 | Feature | MDM issue | EEP issue | Result |
 |---------|-----------|-----------|--------|
-| Host isolation | #24 | done in EEP | One isolation function (section 6.3) |
-| USB control | #25 | #21 | One check provider and one enforcement through usbguard |
-| Allowlisting and file integrity | #75 | #22, #23 | One check provider for AIDE and fapolicyd, plus EEP FIM events |
-| CIS and SELinux posture | #23, #68 | #25 | Check packs. Close EEP #25 |
+| Host isolation | #24 (done) | done in EEP | One isolation function (section 6.3) |
+| USB control | #25 (done) | #21 | One check provider and one enforcement through usbguard |
+| Allowlisting and file integrity | #75 (done) | #22, #23 | One check provider for AIDE and fapolicyd, plus EEP FIM events |
+| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs. Close EEP #25 |
 | Package vulnerabilities | #18, #19 (completed) | #24 | One inventory, and CVE matching as a new check |
-| Fleet policy and rollout rings | #33 | #31 | One issue |
-| Remote commands | #32 | #30 | One signed command queue |
+| Fleet policy and rollout rings | #33 (done) | #31 | One issue |
+| Remote commands | #32 (done) | #30 | One signed command queue |
 | Enrolment and PKI | done (#14) | #29 | Close EEP #29 |
 | Admin authentication | done (#62) | #32 | Keep tenancy from EEP #32 as a new issue |
 
+The table covers only the overlapping features. The EEP issues #19, #20, #26, #27, #28 and #33 to #48 have no row. Each one needs a disposition before the freeze. Section 13 lists them.
+
 ### 6.6 Migration procedure
 
-1. **Freeze.** Stop new feature work in `mdm` and `EEP`. Push all local branches to their remotes so that nothing is lost. On 2026-12-08, the local `mdm` clone had 50 branches with no upstream, holding 55 unique commits. No branch was on any remote. The unpushed branches include all mesh work (MDM #34 to #40) and the relay branch for #37. MDM #85, #86 and EEP #57 are merged. MDM has no open PRs. EEP has 7 open dependency PRs, which must be merged or closed. Tag `mdm-final` and `eep-final`.
+1. **Freeze.** Stop new feature work in `mdm` and `EEP`. Push all local branches to their remotes so that nothing is lost. On 2026-12-09, the local `mdm` clone had 12 branches. Nine issue branches (#14 to #22) match commits on `main`. The branch `docs/mission` has one commit that is not on `main` and not on any remote. The branch `feat/issue-23-posture-cis-hardening` exists on the remote, and it does not match `main`. Decide what to do with each. The mesh work (MDM #34 to #40) and the relay (MDM #37) are merged in `main` (MDM #98, 2026-12-09). MDM #85, #86 and EEP #57 are merged. MDM has no open PRs. EEP has 4 open dependency PRs (#63, #64, #65 and #69), which must be merged or closed. The local `EEP` clone is behind `origin/main` and has uncommitted changes on another branch. Tag `mdm-final` and `eep-final`. Neither repository has a tag yet.
 2. **Import the history.** For each project, make a copy of the repository, and use `git filter-repo --to-subdirectory-filter import/<project>` on it. Merge each copy into `zorva` with `--allow-unrelated-histories`.
 3. **Move the code.** Use `git mv` to move each crate into `client/` or `server/` as section 6.1 shows. Rename the crates and binaries in separate commits, so that the history of each file stays easy to follow.
 4. **Merge the code.** Merge the crates in the sequence of section 15. After each step, `just ci` and the VM tests must pass.
-5. **Move the issues.** Move the open issues with `gh issue transfer`. This keeps the comments. Make the milestones again in `zorva` (milestones do not transfer). Add area labels: `area:compliance`, `area:protection`, `area:mesh`, `area:server`, `area:console`. Close the duplicate issues of section 6.5 with a link to the issue that stays.
+5. **Move the issues.** Move the open issues with `gh issue transfer`. This keeps the comments. On 2026-12-09, `OpenHATOS/mdm` has one open epic to move (#61). Its issue #7 is a Renovate dependency dashboard, which must be closed and not moved. `OpenHATOS/EEP` has 30 open feature issues to move (#19 to #48). Its issue #61 is a Renovate dependency dashboard. Make the milestones again in `zorva` (milestones do not transfer). Add area labels: `area:compliance`, `area:protection`, `area:mesh`, `area:server`, `area:console`. Close the duplicate issues of section 6.5 with a link to the issue that stays.
 6. **Move the wiki.** Copy the research pages, the `Ref-` pages and `compliance/pdfs/` to the Zorva wiki. Give MDM RFC-0001 (mesh) and RFC-0002 (check packs) new Zorva numbers, and add the line "Previously OpenHATOS/mdm RFC-000N" to each. Add them to `RFC-Index`.
 7. **Archive.** Replace the README of `mdm` and `EEP` with a link to `zorva`, then archive the two repositories on GitHub.
 
 ### 6.7 Tooling
 
-- **Rust.** Edition 2024, resolver 3, and one MSRV for the two workspaces. EEP uses 1.96 and MDM uses 1.100. The higher value, 1.100, is the proposal (ADR-0004).
+- **Rust.** Edition 2024, resolver 3, and one MSRV for the two workspaces. EEP sets `rust-version` to 1.96 and pins its toolchain to 1.100.1. MDM sets 1.100. The higher value, 1.100, is the proposal (ADR-0004). The EEP `rust-version` must be raised.
 - **Lints.** `unsafe_code = "forbid"` and clippy `pedantic` in both workspaces (the two projects have the same settings).
 - **Supply chain.** Merge the two `deny.toml` files and the two `supply-chain/` (cargo-vet) folders. Keep the `openssl-sys` ban.
 - **CI.** One set of workflows with jobs for `client/`, `server/`, `server/console/` and `web/`. Keep bessemer, zizmor, CodeQL, the PR title check, release-plz and the release workflow. Keep Sonar, Snyk and CodeRabbit from MDM, and use them for all of `zorva`. Use one Renovate configuration. Remove the Dependabot configuration, because both projects run Renovate and Dependabot today.
@@ -265,7 +268,10 @@ Decisions made on 2026-12-08:
 Questions that stay open:
 
 - **Freeze time.** The freeze date is not set. When it is set, compare this RFC with the state of `mdm` and `EEP` at that time, and update it. Work continues in both projects at this time.
-- **Mesh.** Do the mesh branches (MDM #34–#40) merge into `mdm` before the freeze, or are they ported to `zorva` after the merge? On 2026-12-08, the mesh issues are open. Their branches exist only in the local `mdm` clone and are not pushed. The freeze depends on this decision.
+- **Mesh (answered on 2026-12-09).** The mesh work (MDM #34 to #40) is merged in `mdm` `main` by MDM #98. The freeze does not depend on this question. Phase 6 ports the code from `main`.
+- **Unmapped EEP issues.** EEP #19, #20, #26, #27, #28 and #33 to #48 have no row in section 6.5. Decide the disposition of each one before the freeze.
+- **Mesh firewall table.** The mesh writes the table `inet mdm_mesh`. Decide when this table moves into `inet zorva`, under RFC-0001-R7.
+- **Unpushed and stale branches.** Decide whether to push, keep or delete `docs/mission` in `mdm`, and `feat/issue-23-posture-cis-hardening` on the remote.
 
 ## 14. Future possibilities
 
@@ -286,5 +292,5 @@ Each phase is one milestone in `OpenHATOS/zorva`.
 | 3. Protection module | Move the EEP engines into `zorva-protect`. Start them from `zorvad`. Add the `protection` policy section, the local policy file and the event sync. Move `eep-api` fleet status into `zorva-server`. | The EEP VM tests pass against `zorvad`. |
 | 4. Shared system settings | One `inet zorva` table, one isolation function, one DNS stub, one signing module. Close the duplicate issues of section 6.5. | VM tests for isolation and DNS pass. |
 | 5. Console | Nuxt 4, the protection pages and the event views. | The administrator can see compliance and events of a device on one page. |
-| 6. Mesh | Port the MDM mesh branches into `zorva-mesh`, `zorva-relay` and the server. | MDM milestone 6 work is in `zorva` and the mesh VM tests pass. |
+| 6. Mesh | Port the MDM mesh code, now in `mdm` `main`, into `zorva-mesh`, `zorva-relay` and the server. | MDM milestone 6 work is in `zorva` and the mesh VM tests pass. |
 | 7. Archive | Archive `mdm` and `EEP`. Publish the user and administrator documentation on the website. | The two repositories are archived. |

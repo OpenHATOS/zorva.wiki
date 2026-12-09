@@ -8,7 +8,7 @@
 
 ## Context and Problem Statement
 
-The MDM workspace sets `rust-version = "1.100"` (commit `a5c817b`, 2026-12-08). The EEP workspace sets `rust-version = "1.96"`, and its toolchain file pins `1.100.0`. The EEP README sets an N-4 policy for the minimum version. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) needs one minimum version for the merged Cargo workspaces.
+The MDM workspace sets `rust-version = "1.100"` (commit `a5c817b`, 2026-12-08). The EEP workspace sets `rust-version = "1.96"`, and its toolchain file pins `1.100.1`. The EEP README still states 1.96. The EEP README sets an N-4 policy for the minimum version. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) needs one minimum version for the merged Cargo workspaces.
 
 ## Decision Drivers
 

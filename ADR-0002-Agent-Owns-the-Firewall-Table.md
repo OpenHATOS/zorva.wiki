@@ -8,7 +8,7 @@
 
 ## Context and Problem Statement
 
-Both projects change the firewall. MDM plans firewalld policy enforcement and emergency host isolation (MDM #24). EEP already uses an nftables table for isolation and for blocking DNS bypass. Two owners of one firewall can overwrite each other's rules. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) requires one owner (RFC-0001-R7).
+Both projects change the firewall. MDM uses firewalld for its firewall check and emergency host isolation (MDM #24, closed). MDM mesh writes its grant rules to its own nftables table, `inet mdm_mesh`, on `wg-mdm0` (MDM #36, merged in MDM #98). EEP uses an nftables table for isolation and for blocking DNS bypass. Two owners of one firewall can overwrite each other's rules. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) requires one owner (RFC-0001-R7).
 
 ## Decision Drivers
 
