@@ -92,7 +92,9 @@ The server stores result summaries for compliance reports and retains result cha
 - The Fedora test verifies that the agent receives each built-in pack in a signed policy.
 - The test checks firewall enforcement preview and confirmation.
 - The test verifies that the server rejects an invalid pack parameter.
-- Add a Fedora test for circuit-breaker recovery.
+- The Fedora test verifies that three firewall remediation failures suspend enforcement.
+- The test removes the fault and verifies that enforcement stays suspended.
+- The test verifies that a new pack preview and confirmation let the agent enforce the check again.
 - Check exception expiry and exported report data against the same test fleet.
 
 ## 10. Drawbacks
