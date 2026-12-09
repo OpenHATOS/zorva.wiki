@@ -7,7 +7,7 @@
 - **Reviewers:** {names}
 - **PRD:** None. [Mission, vision and purpose](https://github.com/OpenHATOS/zorva/blob/main/docs/MISSION.md) gives the product need.
 - **Target milestones:** to be made in `OpenHATOS/zorva` (see section 15)
-- **Tracking issues:** to be made in `OpenHATOS/zorva`
+- **Tracking issues:** [Check packs epic](https://github.com/OpenHATOS/zorva/issues/5)
 - **Background research:** [OpenHATOS/mdm wiki](https://github.com/OpenHATOS/mdm/wiki), [OpenHATOS/EEP wiki](https://github.com/OpenHATOS/EEP/wiki)
 - **Related ADRs:** ADR-0001 to ADR-0004 (proposed)
 
@@ -201,6 +201,7 @@ The table covers only the overlapping features. The EEP issues #19, #20, #26, #2
 3. **Move the code.** Use `git mv` to move each crate into `client/` or `server/` as section 6.1 shows. Rename the crates and binaries in separate commits, so that the history of each file stays easy to follow.
 4. **Merge the code.** Merge the crates in the sequence of section 15. After each step, `just ci` and the VM tests must pass.
 5. **Move the issues.** Move the open issues with `gh issue transfer`. This keeps the comments. At the freeze, `OpenHATOS/mdm` had one open epic to move (#61). Its issue #7 is a Renovate dependency dashboard, which must be closed and not moved. `OpenHATOS/EEP` has 30 open feature issues (#19 to #48). Use sections 6.5 and 13 to decide which issues to transfer. Its issue #61 is a Renovate dependency dashboard. Make the milestones again in `zorva` (milestones do not transfer). Add area labels: `area:compliance`, `area:protection`, `area:mesh`, `area:server`, `area:console`. Close the duplicate issues of section 6.5 with a link to the issue that stays.
+   - The MDM check packs epic moved to [Zorva #5](https://github.com/OpenHATOS/zorva/issues/5). Its milestone is [Foundations](https://github.com/OpenHATOS/zorva/milestone/1).
 6. **Move the wiki.** Copy the research pages, the `Ref-` pages and `compliance/pdfs/` to the Zorva wiki. Give MDM RFC-0001 (mesh) and RFC-0002 (check packs) new Zorva numbers, and add the line "Previously OpenHATOS/mdm RFC-000N" to each. Compare each RFC with the code at the source tag. Record which parts remain proposals for Zorva. Reconcile firewall ownership with ADR-0002. Use the Zorva RFC template for both pages. Add the pages to `RFC-Index`.
 7. **Archive.** Replace the README of `mdm` and `EEP` with a link to `zorva`, then archive the two repositories on GitHub.
 
