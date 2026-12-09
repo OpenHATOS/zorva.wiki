@@ -8,35 +8,35 @@
 
 ## Context and Problem Statement
 
-The MDM workspace sets `rust-version = "1.100"` (commit `a5c817b`, 2026-12-08). The EEP workspace sets `rust-version = "1.96"`, and its toolchain file pins `1.100.1`. The EEP README still states 1.96. The EEP README sets an N-4 policy for the minimum version. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) needs one minimum version for the merged Cargo workspaces.
+The MDM workspace sets `rust-version = "1.100"` (commit `a5c817b`, 2026-12-08). The EEP workspace sets `rust-version = "1.96"`, and its toolchain file pins `1.100.1`. EEP CI sets the MSRV job override to `1.96`. [EEP #70](https://github.com/OpenHATOS/EEP/pull/70) proposes a different toolchain setup input. The job name, job override and manifest still specify `1.96`. The EEP README sets an N-4 policy for the minimum version. [RFC-0001](RFC-0001-Unify-MDM-and-EEP-into-Zorva) needs one minimum version for the merged Cargo workspaces.
 
 ## Decision Drivers
 
 * One minimum version for the `client/` and `server/` workspaces
-* The version that CI already checks in both projects
+* An exact minimum version check in CI
 * Few version bumps during the migration
 * No releases exist yet, so older toolchains do not need support
 
 ## Considered Options
 
 * Rust 1.96, the value of EEP
-* Rust 1.100, the value of MDM and the EEP toolchain pin
+* Rust 1.100, the MDM minimum
 * A later version, chosen at the freeze
 
 ## Decision Outcome
 
-Chosen option: "Rust 1.100", because it is the higher of the two values and both projects already build with it. Choosing 1.96 lowers the minimum version of MDM, which changes a build that is already tested.
+Chosen option: "Rust 1.100", because it keeps the MDM minimum. MDM CI checks `1.100.0`. EEP uses `1.100.1` for development. Choosing 1.96 lowers the minimum version of MDM, which changes a build that is already tested.
 
 ### Consequences
 
 * Good, because both workspaces use one minimum version.
-* Good, because the CI of both projects already builds with this version.
+* Good, because the two workspaces can use the same exact minimum version check.
 * Bad, because a toolchain older than 1.100 cannot build Zorva. This has no effect on users, because Zorva has no release yet.
-* Bad, because the N-4 policy of EEP must be replaced by a Zorva policy.
+* Bad, because Zorva needs a version policy to replace the EEP N-4 policy. Update the imported README and contributor guidance to match.
 
 ### Confirmation
 
-CI checks the minimum version of each workspace. The MDM AGENTS file describes this check.
+In CI, compile each workspace with locked dependencies and Rust `1.100.0`. Make sure that the CI job uses this exact toolchain.
 
 ## Pros and Cons of the Options
 
@@ -47,7 +47,7 @@ CI checks the minimum version of each workspace. The MDM AGENTS file describes t
 
 ### Rust 1.100
 
-* Good, because both projects already build with it
+* Good, because it keeps the minimum that MDM CI checks
 * Good, because it is the newest value in either project
 * Bad, because it is a higher minimum than EEP requires
 
