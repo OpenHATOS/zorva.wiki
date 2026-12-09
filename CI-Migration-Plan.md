@@ -41,7 +41,7 @@ Keep source logs and test results that identify their commit. Use those results 
 
 Keep the documentation jobs and their required check names. When a Rust workspace lands, change its job to fail if its manifest is absent. Use the import as the first end-to-end CI run for that workspace.
 
-Use Linux for the Fedora product jobs. Review EEP's macOS and Windows matrix during the import. Keep checks for portable crates if those targets remain useful. Record each target decision and its reason.
+Use Linux runners for the Rust checks and Fedora for the product VM tests. Defer the EEP macOS and Windows test jobs. Add these jobs when Zorva needs test results for those platforms.
 
 ## Phases 2 to 6 — Product tests
 
