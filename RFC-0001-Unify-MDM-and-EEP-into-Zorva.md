@@ -373,6 +373,14 @@ The test verifies PostgreSQL readiness, certificate validation, and access to th
 The test also verifies that the server uses the same policy signing key after a restart.
 See the [administrator deployment guide](https://openhatos.github.io/zorva/admin/overview/#run-the-server-with-compose-or-quadlet).
 
+### Backup and restore
+
+The Fedora two-VM test makes an encrypted server backup.
+The test verifies that the server rejects a backup without a master key.
+The test recovers the device CA and policy signing keys.
+The test restores device assignments and protection events to a separate PostgreSQL database.
+The test verifies that a PostgreSQL permission error stops the restore.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
