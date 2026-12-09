@@ -183,24 +183,30 @@ The planned features that both projects have become one issue each in `OpenHATOS
 | Enrolment and PKI | done (#14) | #29 | Close EEP #29 |
 | Admin authentication | done (#62) | #32 | Keep tenancy from EEP #32 as a new issue |
 
-The table covers only the overlapping features. The EEP issues #19, #20, #26, #27, #28 and #33 to #48 have no row. Each one needs a disposition before the freeze. Section 13 lists them.
+The table covers only the overlapping features. The EEP issues #19, #20, #26, #27, #28 and #33 to #48 have no row. Section 13 gives the proposed disposition of each issue.
 
 ### 6.6 Migration procedure
 
-1. **Freeze.** Stop new feature work in MDM and EEP. Check the remote heads, branches, pull requests, issues, milestones and tags again. Resolve or preserve work outside `main`. Record the final source commits. Tag them `mdm-final` and `eep-final`.
-   - At the source review, neither repository had a tag.
-   - MDM had [#99](https://github.com/OpenHATOS/mdm/pull/99) open. [#100](https://github.com/OpenHATOS/mdm/pull/100) merged the MDM mission into `main`.
-   - EEP had [#63](https://github.com/OpenHATOS/EEP/pull/63) and [#70](https://github.com/OpenHATOS/EEP/pull/70) open. EEP #64, #65 and #69 merged. The local Iced branch was clean and had commits that differ from the remote branch. Its local `main` was behind. Check the local commits against the pull request before the freeze.
-2. **Import the history.** For each project, make a copy of the repository, and use `git filter-repo --to-subdirectory-filter import/<project>` on it. Merge each copy into `zorva` with `--allow-unrelated-histories`.
+1. **Freeze.** The freeze started on 2026-12-09. Both source repositories had clean local worktrees and no open pull requests.
+   - [MDM `mdm-final`](https://github.com/OpenHATOS/mdm/tree/mdm-final) points to `6bfb7fb296dc3f2fe47a248fde157feb5d086f8a`.
+   - [EEP `eep-final`](https://github.com/OpenHATOS/EEP/tree/eep-final) points to `4d7366d84ab20a918d56efc59b44c5ef74f81949`.
+   - EEP has a remote release branch without an open pull request. The branch stays in the source repository.
+   - The MDM posture branch is absent from the remote. A Git bundle preserves commit `129094d` for the comparison in section 13.
+2. **Import the history.** Zorva imported the two tags as merge parents. Git added each source tree under its import directory. Each tree has the same Git tree ID as its source tag. The merge parents retain the original commit IDs.
+   - [MDM import](https://github.com/OpenHATOS/zorva/commit/2893f4b) is in `import/mdm/`.
+   - [EEP import](https://github.com/OpenHATOS/zorva/commit/244e460) is in `import/eep/`.
+   - The next step is to move the crates into the Zorva workspaces. The imports retain their source licenses.
+   - The documentation build and workflow lint passed. The product workspaces are not present yet.
+   - Trivy found 2 Cargo and 24 npm advisory matches in the frozen MDM lockfiles. It found no secrets. Resolve these advisories when the dependencies move to their Zorva workspaces.
 3. **Move the code.** Use `git mv` to move each crate into `client/` or `server/` as section 6.1 shows. Rename the crates and binaries in separate commits, so that the history of each file stays easy to follow.
 4. **Merge the code.** Merge the crates in the sequence of section 15. After each step, `just ci` and the VM tests must pass.
-5. **Move the issues.** Move the open issues with `gh issue transfer`. This keeps the comments. On 2026-12-09, `OpenHATOS/mdm` has one open epic to move (#61). Its issue #7 is a Renovate dependency dashboard, which must be closed and not moved. `OpenHATOS/EEP` has 30 open feature issues (#19 to #48). Use sections 6.5 and 13 to decide which issues to transfer. Its issue #61 is a Renovate dependency dashboard. Make the milestones again in `zorva` (milestones do not transfer). Add area labels: `area:compliance`, `area:protection`, `area:mesh`, `area:server`, `area:console`. Close the duplicate issues of section 6.5 with a link to the issue that stays.
+5. **Move the issues.** Move the open issues with `gh issue transfer`. This keeps the comments. At the freeze, `OpenHATOS/mdm` had one open epic to move (#61). Its issue #7 is a Renovate dependency dashboard, which must be closed and not moved. `OpenHATOS/EEP` has 30 open feature issues (#19 to #48). Use sections 6.5 and 13 to decide which issues to transfer. Its issue #61 is a Renovate dependency dashboard. Make the milestones again in `zorva` (milestones do not transfer). Add area labels: `area:compliance`, `area:protection`, `area:mesh`, `area:server`, `area:console`. Close the duplicate issues of section 6.5 with a link to the issue that stays.
 6. **Move the wiki.** Copy the research pages, the `Ref-` pages and `compliance/pdfs/` to the Zorva wiki. Give MDM RFC-0001 (mesh) and RFC-0002 (check packs) new Zorva numbers, and add the line "Previously OpenHATOS/mdm RFC-000N" to each. Compare each RFC with the code at the source tag. Record which parts remain proposals for Zorva. Reconcile firewall ownership with ADR-0002. Use the Zorva RFC template for both pages. Add the pages to `RFC-Index`.
 7. **Archive.** Replace the README of `mdm` and `EEP` with a link to `zorva`, then archive the two repositories on GitHub.
 
 ### 6.7 Tooling
 
-- **Rust.** Edition 2024, resolver 3, and one MSRV for the two workspaces. EEP sets `rust-version` to 1.96 and pins its toolchain to 1.100.1. MDM sets 1.100. The higher value, 1.100, is the proposal (ADR-0004). Set the same minimum in both Zorva manifests after acceptance of ADR-0004. Both source commits use Iced 0.13 with different Cargo features. Compare the versions and features at the freeze. Include EEP #63 in the comparison.
+- **Rust.** Edition 2024, resolver 3, and one MSRV for the two workspaces. EEP sets `rust-version` to 1.96 and pins its toolchain to 1.100.1. MDM sets 1.100. The higher value, 1.100, is the proposal (ADR-0004). Set the same minimum in both Zorva manifests after acceptance of ADR-0004. The MDM tag uses Iced 0.13. The EEP tag uses Iced 0.14 after EEP #63. Select the common version and features before the GUI merge.
 - **Lints.** `unsafe_code = "forbid"` and clippy `pedantic` in both workspaces (the two projects have the same settings).
 - **Supply chain.** Merge the two `deny.toml` files and the two `supply-chain/` (cargo-vet) folders. Keep the `openssl-sys` ban.
 - **CI.** One set of workflows with jobs for `client/`, `server/`, `server/console/` and `web/`. Keep bessemer, zizmor, CodeQL, the PR title check, release-plz and the release workflow. Keep Sonar, Snyk and CodeRabbit from MDM, and use them for all of `zorva`. Use one Renovate configuration. Remove the Dependabot configuration, because both projects run Renovate and Dependabot today.
@@ -270,9 +276,8 @@ Decisions made on 2026-12-08:
 
 Questions that stay open:
 
-- **Freeze time.** The freeze date is not set. When it is set, compare this RFC with the state of `mdm` and `EEP` at that time, and update it. Work continues in both projects at this time.
 - **Mesh (answered on 2026-12-09).** The mesh work (MDM #34 to #40) is merged in `mdm` `main` by MDM #98. The freeze does not depend on this question. Phase 6 ports the code from `main`.
-- **Unmapped EEP issues.** Review the proposed dispositions below before the freeze. Use the original milestone for each transferred issue as a reference.
+- **Unmapped EEP issues.** Review the proposed dispositions below before the issue transfer. Use the original milestone for each transferred issue as a reference.
 
 | EEP issues | Proposed disposition |
 |------------|----------------------|
@@ -284,9 +289,9 @@ Questions that stay open:
 | #39 to #44 | Defer to a separate proposal for optional server analysis. |
 | #45 to #48 | Defer to separate proposals for fleet response, investigation and threat intelligence. |
 
-Preserve a reference to each deferred issue in the Zorva backlog before archive. Confirm the proposed dispositions at the freeze.
+Preserve a reference to each deferred issue in the Zorva backlog before archive. Confirm the proposed dispositions before you transfer the issues.
 - **Mesh firewall table.** The mesh writes the table `inet mdm_mesh`. Decide when this table moves into `inet zorva`, under RFC-0001-R7.
-- **MDM posture branch.** Compare the checks and tests in remote commit `129094d` with the check providers in `main`. Decide which behavior, if any, to port.
+- **MDM posture branch.** Compare the checks and tests in saved commit `129094d` with the check providers at `mdm-final`. Decide which behavior, if any, to port.
 
 ## 14. Future possibilities
 
