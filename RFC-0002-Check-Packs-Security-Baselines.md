@@ -63,10 +63,13 @@ Use report mode first to see which checks fail.
 
 The imported `mdm-core` crate defines check settings and results.
 The agent registers check providers and runs them through local reconciliation.
-The server validates pack assignments, signs device policy, and stores check results.
+The server stores device check catalogs in PostgreSQL.
+The fleet catalog shows one definition for each check ID.
+The server uses the target device catalog to validate pack parameters.
+The server signs device policy and stores check results.
 The source includes enforcement preview, confirmation, a circuit breaker, exception expiry, and compliance reports.
 The Fedora release test verifies a local report policy before enrolment and a server policy after enrolment.
-The complete pack and enforcement matrix needs a separate VM test.
+The Fedora two-VM test uses PostgreSQL and the Zorva RPMs.
 
 ## 7. Mission alignment
 
@@ -86,7 +89,10 @@ The server stores result summaries for compliance reports and retains result cha
 - Server tests cover assignment validation, result history, exception expiry, and report exports.
 - Agent tests cover provider behavior, offline reconciliation, and enforcement guardrails.
 - A regression test confirms that repeated confirmation of the same settings keeps the failure count and does not reset a suspended check.
-- Extend the Fedora test to check each built-in pack, preview, confirmation, and circuit-breaker recovery.
+- The Fedora test verifies that the agent receives each built-in pack in a signed policy.
+- The test checks firewall enforcement preview and confirmation.
+- The test verifies that the server rejects an invalid pack parameter.
+- Add a Fedora test for circuit-breaker recovery.
 - Check exception expiry and exported report data against the same test fleet.
 
 ## 10. Drawbacks

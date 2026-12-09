@@ -68,7 +68,8 @@ The server keeps mesh nodes, resources, and grants in PostgreSQL.
 The enrolled agent validates signed maps and reconciles WireGuard peers and access rules.
 The unified DNS stub answers allowed mesh names after it checks protection block rules.
 The relay checks short-lived tickets and forwards encrypted WireGuard packets.
-The current server issues internal certificates for authorized names.
+The server issues internal certificates for approved names.
+The agent CLI can request a certificate and show its expiry date.
 Automatic ACME issuance and renewal remain open.
 The agent keeps mesh grant rules and protection rules in `inet zorva`. Each update replaces its own chains in one transaction.
 
@@ -90,7 +91,8 @@ The agent must continue to protect local data during a connection failure.
 
 - The PostgreSQL test covers concurrent node registration and access based on check results.
 - The Fedora two-VM test covers direct WireGuard, MagicDNS, internal HTTPS, and grant revocation.
-- The same test blocks direct WireGuard UDP and verifies private HTTPS through the packaged relay.
+- The same test checks CLI certificate issue and status.
+- The test blocks direct WireGuard UDP and verifies private HTTPS through the packaged relay.
 - Add a certificate renewal test when automatic renewal is available.
 
 ## 10. Drawbacks
