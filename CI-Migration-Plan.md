@@ -61,7 +61,7 @@ Keep the VM commands available through `just`. Start with a manual CI job on a r
 - **Bessemer and PR titles.** Port the maturity policy and conventional title check. Verify them on the first Zorva pull request before they become required checks.
 - **CodeRabbit.** Check the existing integration on an import review. Include both Rust workspaces and the console.
 - **SonarCloud and Snyk.** Set up Zorva project access and credentials. Check the coverage report and scan results. Resolve the upstream SonarCloud authorization error in the Zorva setup before use as a gate.
-- **Release.** Port release-plz and the release workflow after the workspace and package names are set. Check both license zones and package metadata. Do a dry run of the release without publication. Check tags, artifacts and registry access before the first release.
+- **Release.** The release-plz workflow has separate jobs for the client and server workspaces. Set up the release GitHub App before the first automated release PR. Publish the first version of each crate before you set up its crates.io trusted publisher. Do a dry run of the release after import. Check package metadata, licenses, tags, artifacts and registry access. Use the [release instructions](https://github.com/OpenHATOS/zorva/blob/main/CONTRIBUTING.md#rust-releases) to configure the credentials.
 
 ## Enable required checks
 
