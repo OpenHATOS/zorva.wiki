@@ -44,3 +44,11 @@ For user and administrator documentation, go to
 - [NIST SP 800-238: FY2025 Annual Report, NIST Cybersecurity and Privacy Program](Ref-NIST-SP-800-238) gives the source summary.
 - [NIST SP 800-53 Rev. 5: Security and Privacy Controls](Ref-NIST-SP-800-53r5) gives the source summary.
 - [NIST SP 800-70 Rev. 5: National Checklist Program for IT Products](Ref-NIST-SP-800-70r5) gives the source summary.
+
+## Endpoint protection research
+
+- [Enterprise Endpoint Protection Research](Endpoint-Protection-Research). History and main features of endpoint protection.
+- [Vendor & Tool Landscape](Vendor-and-Tool-Landscape). Commercial platforms and open-source tools.
+- [Core Capabilities & Detection Techniques](Core-Capabilities-and-Detection-Techniques). Prevention, detection, response, and recovery.
+- [OS Telemetry & Agent Architecture](OS-Telemetry-and-Agent-Architecture). Operating system telemetry and agent design.
+- [Enterprise Operations & Standards](Enterprise-Operations-and-Standards). Fleet operations and standards for security events.

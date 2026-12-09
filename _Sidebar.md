@@ -35,3 +35,11 @@
 - [NIST SP 800-238: FY2025 Annual Report, NIST Cybersecurity and Privacy Program](Ref-NIST-SP-800-238)
 - [NIST SP 800-53 Rev. 5: Security and Privacy Controls](Ref-NIST-SP-800-53r5)
 - [NIST SP 800-70 Rev. 5: National Checklist Program for IT Products](Ref-NIST-SP-800-70r5)
+
+**Endpoint protection research**
+
+- [Enterprise Endpoint Protection Research](Endpoint-Protection-Research)
+- [Vendor & Tool Landscape](Vendor-and-Tool-Landscape)
+- [Core Capabilities & Detection Techniques](Core-Capabilities-and-Detection-Techniques)
+- [OS Telemetry & Agent Architecture](OS-Telemetry-and-Agent-Architecture)
+- [Enterprise Operations & Standards](Enterprise-Operations-and-Standards)
