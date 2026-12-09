@@ -43,6 +43,7 @@ The Fedora package test checks that the agent owns the `inet zorva` table.
 Local requests, signed server commands, and ransomware detection use the same isolation path.
 The agent keeps the verified management address available during isolation.
 Mesh filters allow traffic for active grants and their replies.
+The Fedora test checks that mesh and protection updates keep each other's rules in `inet zorva`.
 When the agent stops, it removes the Zorva table and keeps unrelated tables.
 
 The Fedora test uses the packaged CLI to isolate and release the device.

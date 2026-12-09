@@ -70,7 +70,7 @@ The unified DNS stub answers allowed mesh names after it checks protection block
 The relay checks short-lived tickets and forwards encrypted WireGuard packets.
 The current server issues internal certificates for authorized names.
 Automatic ACME issuance and renewal remain open.
-The agent currently keeps mesh grant rules in `inet mdm_mesh`.
+The agent keeps mesh grant rules and protection rules in `inet zorva`. Each update replaces its own chains in one transaction.
 
 ## 7. Mission alignment
 
@@ -110,7 +110,6 @@ The Zorva design keeps the operator in control of the signing keys, relay, and p
 
 ## 13. Unresolved questions
 
-- When should the agent move mesh grant rules into the unified firewall table?
 - Which certificate renewal workflow should the agent and server support?
 - How should the operator distribute the mesh CA to clients that use internal HTTPS?
 
@@ -122,6 +121,6 @@ It needs a separate assessment of DNS provider access and certificate renewal.
 ## 15. Implementation plan
 
 1. Keep the Fedora regression tests for direct, relayed, and revoked access.
-2. Resolve firewall table ownership and test rule changes during host isolation.
+2. Keep the Fedora test for mesh and protection rule updates in the shared table.
 3. Complete certificate lifecycle tests for issuance, renewal, and expiry.
 4. Update the administrator guide after the supported workflow changes.

@@ -292,7 +292,7 @@ Questions that stay open:
 | #45 to #48 | Defer to separate proposals for fleet response, investigation and threat intelligence. |
 
 Preserve a reference to each deferred issue in the Zorva backlog before archive. Confirm the proposed dispositions before you transfer the issues.
-- **Mesh firewall table.** The mesh writes the table `inet mdm_mesh`. Decide when this table moves into `inet zorva`, under RFC-0001-R7.
+- **Mesh firewall table.** Mesh grant rules use `inet zorva` on main. The Fedora VM test checks that mesh and protection updates keep each other's rules.
 - **MDM posture branch.** Compare the checks and tests in saved commit `129094d` with the check providers at `mdm-final`. Decide which behavior, if any, to port.
 
 ## 14. Future possibilities

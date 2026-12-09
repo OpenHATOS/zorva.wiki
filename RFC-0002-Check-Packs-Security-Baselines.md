@@ -85,6 +85,7 @@ The server stores result summaries for compliance reports and retains result cha
 
 - Server tests cover assignment validation, result history, exception expiry, and report exports.
 - Agent tests cover provider behavior, offline reconciliation, and enforcement guardrails.
+- A regression test confirms that repeated confirmation of the same settings keeps the failure count and does not reset a suspended check.
 - Extend the Fedora test to check each built-in pack, preview, confirmation, and circuit-breaker recovery.
 - Check exception expiry and exported report data against the same test fleet.
 
