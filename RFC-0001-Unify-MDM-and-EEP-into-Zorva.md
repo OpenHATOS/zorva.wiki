@@ -358,6 +358,10 @@ The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Sec
 The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
 It checks that an unprivileged request fails and authenticated management sync continues during isolation.
 
+The Fedora test uses `mdm protect dns-bypass enable` and `mdm protect dns-bypass disable`.
+The test verifies that the firewall blocks direct DNS while the local DNS filter stays available.
+The test verifies that a user without root access cannot change this setting.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
