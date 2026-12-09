@@ -349,6 +349,12 @@ The packaged standalone CLI can create and list Btrfs snapshots and restore a fi
 The [Fedora test](https://github.com/OpenHATOS/zorva/blob/6d6db00/tests/e2e/qemu/run-e2e.sh) checks all three actions.
 It also checks that the agent rejects snapshot listing and restore for a user without root access.
 
+The [packaged event CLI](https://github.com/OpenHATOS/zorva/commit/4777cc9) shows local events with a result limit and JSON output.
+The Fedora test reads process lineage, execution blocks, and startup file changes with this command.
+It checks that a user without root access cannot read the local events.
+
+The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
