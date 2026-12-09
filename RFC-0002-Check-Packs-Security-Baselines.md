@@ -66,6 +66,8 @@ The agent registers check providers and runs them through local reconciliation.
 The server stores device check catalogs in PostgreSQL.
 The fleet catalog shows one definition for each check ID.
 The server uses the target device catalog to validate pack parameters.
+Administrators can copy a check pack and edit the copy.
+The administrator assigns the new version to a device to apply it.
 The server signs device policy and stores check results.
 The source includes enforcement preview, confirmation, a circuit breaker, exception expiry, and compliance reports.
 The Fedora release test verifies a local report policy before enrolment and a server policy after enrolment.
@@ -92,6 +94,7 @@ The server stores result summaries for compliance reports and retains result cha
 - The Fedora test verifies that the agent receives each built-in pack in a signed policy.
 - The test checks firewall enforcement preview and confirmation.
 - The test verifies that the server rejects an invalid pack parameter.
+- The Fedora test covers a custom pack copy, an edit, and delivery of the new version in signed policy.
 - The Fedora test verifies that three firewall remediation failures suspend enforcement.
 - The test removes the fault and verifies that enforcement stays suspended.
 - The test verifies that a new pack preview and confirmation let the agent enforce the check again.
