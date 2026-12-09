@@ -355,6 +355,9 @@ It checks that a user without root access cannot read the local events.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
+The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
+It checks that an unprivileged request fails and authenticated management sync continues during isolation.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.

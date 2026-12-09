@@ -45,6 +45,9 @@ The agent keeps the verified management address available during isolation.
 Mesh filters allow traffic for active grants and their replies.
 When the agent stops, it removes the Zorva table and keeps unrelated tables.
 
+The Fedora test uses the packaged CLI to isolate and release the device.
+During isolation, the verified management address stays available for authenticated sync.
+
 ## Pros and Cons of the Options
 
 ### The agent owns one nftables table
