@@ -362,6 +362,10 @@ The Fedora test uses `mdm protect dns-bypass enable` and `mdm protect dns-bypass
 The test verifies that the firewall blocks direct DNS while the local DNS filter stays available.
 The test verifies that a user without root access cannot change this setting.
 
+The Fedora test uses `mdm protect rules` on a standalone device.
+The test verifies that a user with root access can add, list, and remove rules.
+The test verifies that an allow rule takes priority over a DNS block rule.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
