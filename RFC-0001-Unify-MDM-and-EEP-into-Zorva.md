@@ -315,6 +315,24 @@ Each phase is one milestone in `OpenHATOS/zorva`. See the [CI migration plan](CI
 | 6. Mesh | Port the MDM mesh code, now in `mdm` `main`, into `zorva-mesh`, `zorva-relay` and the server. | The mesh tests below pass. |
 | 7. Archive | Archive `mdm` and `EEP`. Publish the user and administrator documentation on the website. | The two repositories are archived. |
 
+### Integration on main
+
+[The integrated source](https://github.com/OpenHATOS/zorva/tree/bed2debd2e0fe5d31efe65d369948016bacb5b67) includes the Fedora agent and server RPMs.
+The packaged agent uses one Unix socket for device management and endpoint protection.
+It applies a local policy before enrolment and verifies signed server policy after enrolment.
+The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
+The same HTTPS endpoint serves the administrator console.
+
+The Fedora package tests cover download quarantine, CLI restore, Btrfs snapshot restore, and kernel process lineage.
+They also cover execution blocking, startup file audit, DNS rules, and isolation from local, remote, and automatic requests.
+During isolation, the agent keeps access to the verified management address.
+Process lineage stays on the device.
+
+The mesh tests cover direct WireGuard traffic, MagicDNS, private HTTPS, grant revocation, and operation through the authenticated relay.
+The relay uses expiring device credentials.
+The release test blocks direct WireGuard traffic to verify use of the packaged relay.
+The release test exports the two RPMs, their SHA-256 checksums, and the source commit only after a pass.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.

@@ -38,6 +38,11 @@ Chosen option: "The agent runs one stub", because one stub is the only place for
 
 A VM test checks that the stub answers a mesh name and blocks a name from a threat feed (RFC-0001 section 9).
 
+The packaged agent uses one DNS stub for the protection filter and signed mesh names.
+Protection block rules take precedence over mesh names.
+The Fedora package test checks systemd-resolved forwarding, URL rules, DNS bypass rules, and removal of names after a mesh grant ends.
+When the agent stops, it removes its resolver configuration and keeps unrelated files.
+
 ## Pros and Cons of the Options
 
 ### The agent runs one stub

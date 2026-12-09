@@ -39,6 +39,12 @@ Chosen option: "The agent owns one nftables table", because one table with one o
 
 A VM test checks that isolation keeps the server connection open (RFC-0001 section 9). A CI check makes sure that only the agent writes the `inet zorva` table.
 
+The Fedora package test checks that the agent owns the `inet zorva` table.
+Local requests, signed server commands, and ransomware detection use the same isolation path.
+The agent keeps the verified management address available during isolation.
+Mesh filters allow traffic for active grants and their replies.
+When the agent stops, it removes the Zorva table and keeps unrelated tables.
+
 ## Pros and Cons of the Options
 
 ### The agent owns one nftables table
