@@ -12,3 +12,7 @@ For user and administrator documentation, go to
 - [PRD index](PRD-Index): product requirements documents.
 - [RFC index](RFC-Index): design proposals.
 - [ADR index](ADR-Index): architecture decision records.
+
+## Plans
+
+- [CI migration plan](CI-Migration-Plan) describes the checks for the MDM and EEP import.

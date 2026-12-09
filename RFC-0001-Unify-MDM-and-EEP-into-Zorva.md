@@ -297,7 +297,7 @@ Preserve a reference to each deferred issue in the Zorva backlog before archive.
 
 ## 15. Implementation plan
 
-Each phase is one milestone in `OpenHATOS/zorva`.
+Each phase is one milestone in `OpenHATOS/zorva`. See the [CI migration plan](CI-Migration-Plan) for the source checks and acceptance criteria.
 
 | Phase | Work | Done when |
 |-------|------|-----------|
