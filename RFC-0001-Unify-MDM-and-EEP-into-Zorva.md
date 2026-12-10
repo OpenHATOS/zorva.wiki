@@ -176,7 +176,7 @@ The planned features that both projects have become one issue each in `OpenHATOS
 | Host isolation | #24 (done) | done in EEP | One isolation function (section 6.3) |
 | USB control | #25 (done) | #21 | One check provider and one enforcement through usbguard |
 | Allowlisting and file integrity | #75 (done) | #22, #23 | One check provider for AIDE and fapolicyd, plus EEP FIM events |
-| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs. Close EEP #25 |
+| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs. Keep the SELinux denial count requirement in section 13. |
 | Package vulnerabilities | #18, #19 (completed) | #24 | One inventory, and CVE matching as a new check |
 | Fleet policy and rollout rings | #33 (done) | #31 | One issue |
 | Remote commands | #32 (done) | #30 | One signed command queue |
@@ -279,19 +279,25 @@ Decisions made on 2026-12-08:
 Questions that stay open:
 
 - **Mesh (answered on 2026-12-09).** The mesh work (MDM #34 to #40) is merged in `mdm` `main` by MDM #98. The freeze does not depend on this question. Phase 6 ports the code from `main`.
-- **Unmapped EEP issues.** Review the proposed dispositions below before the issue transfer. Use the original milestone for each transferred issue as a reference.
+- **Open EEP issues.** On 2026-12-10, EEP had 23 open feature issues and one dependency dashboard. The table preserves the source issue links and source milestone versions.
 
-| EEP issues | Proposed disposition |
-|------------|----------------------|
-| #19, #20 | Transfer to the protection backlog for work after the migration. |
-| #26 | Transfer to the local client backlog. Keep triage available without a server. |
-| #27, #28 | Transfer to the detection and event-format backlog for work after the migration. |
-| #33 | Transfer to the server integration backlog. |
-| #34 to #38 | Defer to a separate proposal for sample collection and storage. |
-| #39 to #44 | Defer to a separate proposal for optional server analysis. |
-| #45 to #48 | Defer to separate proposals for fleet response, investigation and threat intelligence. |
+| EEP issues | Source milestone | Proposed action |
+|------------|------------------|----------------------|
+| [19](https://github.com/OpenHATOS/EEP/issues/19), [20](https://github.com/OpenHATOS/EEP/issues/20) | v0.4 | Move to the Zorva protection backlog. |
+| [25](https://github.com/OpenHATOS/EEP/issues/25) | v0.5 | Keep the requirement for recent SELinux denial counts. The Zorva check packs cover the other posture checks. |
+| [26](https://github.com/OpenHATOS/EEP/issues/26) | v0.5 | Move to the local client backlog. The proposed triage command works without a server. |
+| [27](https://github.com/OpenHATOS/EEP/issues/27), [28](https://github.com/OpenHATOS/EEP/issues/28) | v0.5 | Move to the Zorva detection and event format backlog. |
+| [29](https://github.com/OpenHATOS/EEP/issues/29) | v0.6 | Use Zorva device enrolment, certificate renewal, and revocation. Check the Fedora revocation test result before closure. |
+| [33](https://github.com/OpenHATOS/EEP/issues/33) | v0.6 | Move to the Zorva server backlog. |
+| [34](https://github.com/OpenHATOS/EEP/issues/34), [35](https://github.com/OpenHATOS/EEP/issues/35), [36](https://github.com/OpenHATOS/EEP/issues/36), [37](https://github.com/OpenHATOS/EEP/issues/37), [38](https://github.com/OpenHATOS/EEP/issues/38) | v0.7 | Keep for a future sample collection and storage proposal. |
+| [39](https://github.com/OpenHATOS/EEP/issues/39), [40](https://github.com/OpenHATOS/EEP/issues/40), [41](https://github.com/OpenHATOS/EEP/issues/41), [42](https://github.com/OpenHATOS/EEP/issues/42), [43](https://github.com/OpenHATOS/EEP/issues/43) | v0.8 | Keep for a future server analysis proposal. |
+| [44](https://github.com/OpenHATOS/EEP/issues/44) | v0.9 | Keep with the server analysis proposal. |
+| [45](https://github.com/OpenHATOS/EEP/issues/45), [46](https://github.com/OpenHATOS/EEP/issues/46), [47](https://github.com/OpenHATOS/EEP/issues/47), [48](https://github.com/OpenHATOS/EEP/issues/48) | v0.9 | Keep for future fleet response, investigation, and threat intelligence proposals. |
 
-Preserve a reference to each deferred issue in the Zorva backlog before archive. Confirm the proposed dispositions before you transfer the issues.
+The maintainers approve the proposed actions before they move or close issues.
+The [MDM dashboard](https://github.com/OpenHATOS/mdm/issues/7) and [EEP dashboard](https://github.com/OpenHATOS/EEP/issues/61) stay with their source repositories.
+The [Zorva dashboard](https://github.com/OpenHATOS/zorva/issues/4) tracks current dependency updates.
+
 - **Mesh firewall table.** Mesh grant rules use `inet zorva` on main. The Fedora VM test checks that mesh and protection updates keep each other's rules.
 - **MDM posture branch (answered on 2026-12-10).** The Zorva agent uses the check providers from `mdm-final` for Secure Boot, SELinux, lockdown, and kernel sysctl settings.
   Commit `129094d` also checks reverse-path filtering, IPv4 forwarding, and TCP SYN cookies.
