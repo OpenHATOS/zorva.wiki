@@ -428,6 +428,11 @@ The Fedora test applies a signed feed before enrolment.
 The test verifies that the agent rejects a change to the signed feed.
 After a restart, the agent verifies and loads the saved feed.
 
+The packaged CLI can refresh local indicators and apply a signed feed.
+It can also list the recorded Linux startup and scheduled configuration entries.
+The Fedora test checks these commands before enrolment.
+The agent restricts feed changes and access to the audit baseline to root.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
