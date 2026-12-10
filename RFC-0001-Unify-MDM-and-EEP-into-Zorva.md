@@ -387,7 +387,9 @@ The test verifies that a PostgreSQL permission error stops the restore.
 
 ### CA-pinned enrolment
 
-The Fedora test enrols the mesh peer with a single-use code.
+The administrator console can create a code with its HTTPS origin.
+The Fedora test uses the packaged desktop app to enrol the mesh peer with a single-use code.
+The app masks the code in the input field and clears the field when the user submits the code.
 The agent rejects an incorrect CA fingerprint before it sends the code.
 The peer uses the policy signing keys from the code after a restart.
 The test verifies authenticated sync and mesh access on the enrolled peer.
