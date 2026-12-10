@@ -404,6 +404,13 @@ After a restart without the server, the agent applies the saved policy.
 The agent keeps protection events when policy stops upload.
 When policy permits upload again, the server receives the test event once.
 
+### Shared bundle verification
+
+The agent uses one Ed25519 module to verify policy and threat feed bundles.
+The server uses the same module to sign policy bundles.
+A test compares policy keys and signatures from the previous and current implementations.
+The Fedora test applies a signed policy through device sync.
+
 ### Signed threat feeds
 
 An administrator sets the threat feed verification key in the agent service.
