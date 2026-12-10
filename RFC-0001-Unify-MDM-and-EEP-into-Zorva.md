@@ -517,6 +517,21 @@ The candidate export contains this checksum manifest.
 c10fa35eedaeb875eb4941565b5228645ebc30df708c53dabb3ad93f9e7c122b  ./zorva-server-0.1.0-2.fc45.x86_64.rpm
 ```
 
+### Fedora candidate from Thor
+
+Thor built and ran the two-VM Fedora 45 release test at commit `7acc8f543b28df126367672c7ad43dbf82702617`.
+The test passed with SELinux enforcement and the desktop protection views.
+The test used `zorva-relay` for private HTTPS.
+The manifest below gives the checksums for the three RPMs.
+The hosted checks passed. [CI](https://github.com/OpenHATOS/zorva/actions/runs/48577913825) · [CodeQL](https://github.com/OpenHATOS/zorva/actions/runs/48577911392)
+
+```text
+fc723fe9b39e231dcc27a1c3b20cca74a24f0917d025e9aaa9e9ece8dcc32805  SOURCE_COMMIT
+34e683479535c22d59520d22f1e4f7ca9f8b30f3be44207869485b50b3ce228d  ./zorva-agent-0.1.0-9.fc45.x86_64.rpm
+e67fe1df4e5e8627f66326a6423dc9893d8ec4bfef0240ccf914dc22b76c4dec  ./zorva-agent-selinux-0.1.0-2.fc45.noarch.rpm
+29f9fe557fc23ac1a92312ed761275f4f8a86875595d220a91fdec019dc90879  ./zorva-server-0.1.0-2.fc45.x86_64.rpm
+```
+
 ### Protection policy and offline operation
 
 The Fedora test verifies DNS bypass settings from a local policy before enrolment.
