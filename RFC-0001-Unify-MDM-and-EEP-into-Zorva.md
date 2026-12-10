@@ -332,7 +332,8 @@ The `mdm` command name remains available for existing scripts.
 The status command shows enrolment, policy checks and protection.
 The Fedora test compares the old package inventory command with the new `inventory packages` command.
 
-The Fedora agent RPM installs the Zorva desktop app and its menu entry.
+The Fedora agent RPM installs the Zorva desktop app as `zorva` and adds it to the application menu.
+The `mdm-gui` command name remains an alias.
 The desktop app reads device, compliance and protection status through the same local socket.
 The Fedora test opens the installed app as the device user before enrolment.
 
