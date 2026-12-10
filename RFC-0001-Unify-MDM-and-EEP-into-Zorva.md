@@ -396,6 +396,14 @@ The test verifies that a canary ring moves to pilot with no device errors.
 The test adds an error and verifies that a second ring stops.
 The server saves the device counts and adds the transition to the audit log.
 
+### Protection policy and offline operation
+
+The Fedora test verifies DNS bypass settings from a local policy before enrolment.
+The test also verifies DNS bypass settings from a signed policy after enrolment.
+After a restart without the server, the agent applies the saved policy.
+The agent keeps protection events when policy stops upload.
+When policy permits upload again, the server receives the test event once.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
