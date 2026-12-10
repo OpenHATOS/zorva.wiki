@@ -351,6 +351,8 @@ The agent uses `zorva-protect` for the embedded protection engines.
 The `standalone` feature builds the legacy EEP executable and enables its upstream heartbeat.
 The Fedora test verifies that `zorva-cli protect processes` lists observed processes for root and denies access to other users.
 
+The `zorva-mesh` crate configures the WireGuard interface, applies grant rules, answers MagicDNS requests, and carries relay traffic.
+The agent enrolls the device and verifies the signed network map before it applies the map.
 The mesh tests cover direct WireGuard traffic, MagicDNS, private HTTPS, grant revocation, and operation through the authenticated relay.
 The relay uses expiring device credentials.
 The release test blocks direct WireGuard traffic to verify use of the packaged relay.
