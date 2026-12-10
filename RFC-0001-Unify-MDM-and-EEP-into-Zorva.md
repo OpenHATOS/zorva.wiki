@@ -322,7 +322,9 @@ Each phase is one milestone in `OpenHATOS/zorva`. See the [CI migration plan](CI
 The `zorva-agent` crate builds the `zorvad` executable. The Fedora agent runs as `zorvad.service`. The legacy unit name remains an alias. The Fedora RPM upgrade test verifies the device ID, certificate, cached policy, service enablement, and existing systemd drop-in.
 
 [The integrated source](https://github.com/OpenHATOS/zorva/tree/bed2debd2e0fe5d31efe65d369948016bacb5b67) includes the Fedora agent and server RPMs.
-The packaged agent uses one Unix socket for device management and endpoint protection.
+The packaged agent uses `/run/zorva/zorva.sock` for device management and endpoint protection.
+The default service links `/run/mdm-serviced/ipc.sock` to the new socket for older tools.
+The Fedora upgrade test verifies access through both paths.
 It applies a local policy before enrolment and verifies signed server policy after enrolment.
 The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
 The same HTTPS endpoint serves the administrator console.
