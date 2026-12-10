@@ -410,6 +410,9 @@ The server requires a valid device certificate for device sync and certificate r
 The certificate must belong to the device in the request.
 A bootstrap request can create a device identity only when its device ID is new.
 The Fedora test verifies device sync and event upload through the packaged HTTPS server.
+The agent uses HTTPS for requests to its management server.
+The agent can do local checks and apply its saved policy if the configured URL uses HTTP.
+A test verifies that the agent does not connect to a saved HTTP URL.
 
 ### Shared bundle verification
 
