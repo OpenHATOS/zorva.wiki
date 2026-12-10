@@ -488,6 +488,8 @@ The [Fedora audit test](https://github.com/OpenHATOS/zorva/commit/a01f3ab) verif
 A Fedora 45 VM installed the agent RPM from source commit `24ed5c9`.
 GDM started a Wayland session for a device user.
 The Zorva notifier started at login and reported standalone protection status on the session bus.
+The Fedora AppIndicator extension showed the Zorva icon in the GNOME panel.
+The agent quarantined the EICAR test file. GNOME showed the quarantine notification.
 
 ### Fedora SELinux policy RPM
 
