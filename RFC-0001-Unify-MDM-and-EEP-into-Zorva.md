@@ -344,6 +344,7 @@ They also cover execution blocking, startup file audit, DNS rules, and isolation
 During isolation, the agent keeps access to the verified management address.
 Process lineage stays on the device.
 The agent, desktop app, and CLI share the `zorva-ipc` crate.
+Both Rust workspaces use `zorva-core` for device management and endpoint protection types.
 The Fedora test verifies that `zorva-cli protect processes` lists observed processes for root and denies access to other users.
 
 The mesh tests cover direct WireGuard traffic, MagicDNS, private HTTPS, grant revocation, and operation through the authenticated relay.
