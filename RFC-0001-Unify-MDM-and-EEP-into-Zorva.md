@@ -477,6 +477,7 @@ The test saves the audit events for review before the policy enters the RPM.
 
 The policy gives the agent access to the DNS port and the netfilter socket.
 It also gives the agent access to its SQLite memory maps and fanotify permission events.
+The persistence scanner has read access to systemd unit files and drop-ins.
 
 The `selinux.recent_denials` check counts denial events in the preceding ten minutes.
 The check reports the count and the limit. The audit records stay on the device.
