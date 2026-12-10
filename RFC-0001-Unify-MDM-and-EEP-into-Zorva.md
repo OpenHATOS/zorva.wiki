@@ -293,7 +293,11 @@ Questions that stay open:
 
 Preserve a reference to each deferred issue in the Zorva backlog before archive. Confirm the proposed dispositions before you transfer the issues.
 - **Mesh firewall table.** Mesh grant rules use `inet zorva` on main. The Fedora VM test checks that mesh and protection updates keep each other's rules.
-- **MDM posture branch.** Compare the checks and tests in saved commit `129094d` with the check providers at `mdm-final`. Decide which behavior, if any, to port.
+- **MDM posture branch (answered on 2026-12-10).** The Zorva agent uses the check providers from `mdm-final` for Secure Boot, SELinux, lockdown, and kernel sysctl settings.
+  Commit `129094d` also checks reverse-path filtering, IPv4 forwarding, and TCP SYN cookies.
+  Administrators can check these values in report mode with the settings list of `kernel.hardening_sysctl`.
+  The built-in packs keep their current settings because routing devices can require IPv4 forwarding.
+  The current check engine reports compliance through the check catalog and policy packs.
 
 ## 14. Future possibilities
 
