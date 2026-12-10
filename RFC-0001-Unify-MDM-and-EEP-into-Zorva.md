@@ -328,6 +328,8 @@ The Fedora upgrade test verifies access through both paths.
 It applies a local policy before enrolment and verifies signed server policy after enrolment.
 The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
 The same HTTPS endpoint serves the administrator console.
+The console device page shows compliance, endpoint protection state, private mesh configuration state, and protection events.
+The protection and mesh states come from the last authenticated device sync.
 The Fedora RPM and server image install the `zorva-server` and `zorva-relay` executables.
 The `mdm-api` and `mdm-relay` executable names remain aliases.
 
