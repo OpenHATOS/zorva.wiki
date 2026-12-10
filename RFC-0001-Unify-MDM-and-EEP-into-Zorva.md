@@ -329,6 +329,9 @@ The packaged agent stores its state in `/var/lib/zorva`.
 The embedded agent stores its device snapshot and protection data in one SQLite database.
 On upgrade, it imports the legacy JSON snapshot once.
 The database stores the signed policy bundle and the verified management address.
+The database also stores the last local check results and their check configuration.
+The agent shows the saved results after an offline restart if the configuration still agrees.
+The agent reports results to the server after a new evaluation.
 The agent reads standalone policy from `/etc/zorva/agent-policy.json` by default.
 The packaged service reads optional settings from `/etc/zorva/agent.env`.
 The Fedora test verifies the default policy and an explicit path override.
