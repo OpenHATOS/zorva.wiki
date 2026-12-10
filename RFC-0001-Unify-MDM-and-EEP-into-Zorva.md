@@ -503,6 +503,20 @@ It also checks WireGuard, MagicDNS and the authenticated relay.
 The [Fedora release recipe](https://github.com/OpenHATOS/zorva/commit/36f66dd) exports the agent, server and policy RPMs after the test passes.
 The export includes the source commit and a SHA-256 checksum for each RPM.
 
+The two-VM release test passed at commit `24ed5c9e19e49f457547e8142461f4772b71b2f1`.
+SELinux enforced the agent domain during the test.
+The Fedora user opened the protection views. `zorva-relay` carried private HTTPS.
+The hosted checks also passed. [CI](https://github.com/OpenHATOS/zorva/actions/runs/48574301982) and [CodeQL](https://github.com/OpenHATOS/zorva/actions/runs/48574301077).
+
+The candidate export contains this checksum manifest.
+
+```text
+216f2be55b00d5437e57747145f55b29c16e375057b924874129d08a214427e2  SOURCE_COMMIT
+2da8403fd976435b5d6e4295aefdac30a4ca017459ce3c1f2dece507bddc9f06  ./zorva-agent-0.1.0-9.fc45.x86_64.rpm
+242b81675ad4b8bb14dd4c2b86d2717be3a84c8f59320e589f0031b08aee62f7  ./zorva-agent-selinux-0.1.0-2.fc45.noarch.rpm
+c10fa35eedaeb875eb4941565b5228645ebc30df708c53dabb3ad93f9e7c122b  ./zorva-server-0.1.0-2.fc45.x86_64.rpm
+```
+
 ### Protection policy and offline operation
 
 The Fedora test verifies DNS bypass settings from a local policy before enrolment.
