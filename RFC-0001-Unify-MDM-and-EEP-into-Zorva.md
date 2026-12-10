@@ -483,6 +483,12 @@ The `selinux.recent_denials` check counts denial events in the preceding ten min
 The check reports the count and the limit. The audit records stay on the device.
 The [Fedora audit test](https://github.com/OpenHATOS/zorva/commit/a01f3ab) verifies the check with actual audit events.
 
+### GNOME notifier
+
+A Fedora 45 VM installed the agent RPM from source commit `24ed5c9`.
+GDM started a Wayland session for a device user.
+The Zorva notifier started at login and reported standalone protection status on the session bus.
+
 ### Fedora SELinux policy RPM
 
 The [SELinux policy RPM](https://github.com/OpenHATOS/zorva/commit/2d08b30) loads the policy for the agent.
