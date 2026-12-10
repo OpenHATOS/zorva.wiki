@@ -456,6 +456,9 @@ The agent runs in the permissive `mdm_serviced_t` domain with `NoNewPrivileges` 
 SELinux stays enforcing for the guest.
 The test saves the audit events for review before the policy enters the RPM.
 
+The policy gives the agent access to the DNS port and the netfilter socket.
+It also gives the agent access to its SQLite memory maps and fanotify permission events.
+
 ### Protection policy and offline operation
 
 The Fedora test verifies DNS bypass settings from a local policy before enrolment.
