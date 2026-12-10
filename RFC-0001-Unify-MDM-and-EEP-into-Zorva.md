@@ -329,6 +329,9 @@ The packaged agent stores its state in `/var/lib/zorva`.
 The agent reads standalone policy from `/etc/zorva/agent-policy.json` by default.
 The packaged service reads optional settings from `/etc/zorva/agent.env`.
 The Fedora test verifies the default policy and an explicit path override.
+The packaged agent uses the `org.openhatos.zorva.*` Polkit actions.
+Administrators must update custom rules that match the old action names.
+The Fedora test verifies desktop enrolment with the new Polkit action.
 An upgrade moves the old state and makes `/var/lib/mdm-service` an alias.
 The Fedora test restores a file that the old package put in quarantine.
 It applies a local policy before enrolment and verifies signed server policy after enrolment.
