@@ -381,6 +381,14 @@ The test recovers the device CA and policy signing keys.
 The test restores device assignments and protection events to a separate PostgreSQL database.
 The test verifies that a PostgreSQL permission error stops the restore.
 
+### CA-pinned enrolment
+
+The Fedora test enrols the mesh peer with a single-use code.
+The agent rejects an incorrect CA fingerprint before it sends the code.
+The peer uses the policy signing keys from the code after a restart.
+The test verifies authenticated sync and mesh access on the enrolled peer.
+A PostgreSQL test verifies that only one of two simultaneous requests can use the same single-use code.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
