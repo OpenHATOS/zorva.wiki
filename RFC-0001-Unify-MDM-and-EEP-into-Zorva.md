@@ -123,7 +123,7 @@ All crates are published to crates.io. On 2026-12-08, no crate on crates.io had 
 | New crate | Workspace | Source | Binary |
 |-----------|-----------|--------|--------|
 | `zorva-core` | `client/` | `mdm-core` and `eep-core` | none |
-| `zorva-ipc` | `client/` | `mdm-ipc` and the local client part of `eep-client` | none |
+| `zorva-ipc` | `client/` | `mdm-ipc` and the EEP local and upstream clients | none |
 | `zorva-protect` | `client/` | Engines from `eep-service`: `scanner/`, `feeds.rs`, `feed_store.rs`, `detection/`, `recovery/`, `network/` | none |
 | `zorva-mesh` | `client/` | Agent parts of the MDM mesh in `main` (MDM #98) | none |
 | `zorva-agent` | `client/` | `mdm-service`, with `zorva-protect` and `zorva-mesh` as modules | `zorvad` |
@@ -374,6 +374,7 @@ They also cover execution blocking, startup file audit, DNS rules, and isolation
 During isolation, the agent keeps access to the verified management address.
 Process lineage stays on the device.
 The agent, desktop app, and CLI share the `zorva-ipc` crate.
+The legacy EEP client library exports its local and upstream clients from `zorva-ipc`.
 Both Rust workspaces use `zorva-core` for device management and endpoint protection types.
 The agent uses `zorva-protect` for the embedded protection engines.
 The `standalone` feature builds the legacy EEP executable and enables its upstream heartbeat.
@@ -385,6 +386,14 @@ The mesh tests cover direct WireGuard traffic, MagicDNS, private HTTPS, grant re
 The relay uses expiring device credentials.
 The release test blocks direct WireGuard traffic to verify use of the packaged relay.
 The release test exports the two RPMs, their SHA-256 checksums, and the source commit only after a pass.
+
+### Crate publication
+
+A local Cargo test built the archives for the nine unified crates.
+The server archive test used a local copy of `zorva-core`.
+The EEP compatibility crates stay private.
+The contribution guide gives the order for the first publish.
+Each crate needs a manual first publish before trusted publishing can start.
 
 ### First Fedora release
 
