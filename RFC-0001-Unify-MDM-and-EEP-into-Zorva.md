@@ -325,6 +325,11 @@ It applies a local policy before enrolment and verifies signed server policy aft
 The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
 The same HTTPS endpoint serves the administrator console.
 
+The Fedora agent RPM installs the unified command as `zorva-cli`.
+The `mdm` command name remains available for existing scripts.
+The status command shows enrolment, policy checks and protection.
+The Fedora test compares the old package inventory command with the new `inventory packages` command.
+
 The Fedora agent RPM installs the Zorva desktop app and its menu entry.
 The desktop app reads device, compliance and protection status through the same local socket.
 The Fedora test opens the installed app as the device user before enrolment.
