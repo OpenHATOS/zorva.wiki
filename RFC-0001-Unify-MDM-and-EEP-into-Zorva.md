@@ -404,6 +404,13 @@ After a restart without the server, the agent applies the saved policy.
 The agent keeps protection events when policy stops upload.
 When policy permits upload again, the server receives the test event once.
 
+### Signed threat feeds
+
+An administrator sets the threat feed verification key in the agent service.
+The Fedora test applies a signed feed before enrolment.
+The test verifies that the agent rejects a change to the signed feed.
+After a restart, the agent verifies and loads the saved feed.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
