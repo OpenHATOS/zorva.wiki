@@ -389,6 +389,13 @@ The peer uses the policy signing keys from the code after a restart.
 The test verifies authenticated sync and mesh access on the enrolled peer.
 A PostgreSQL test verifies that only one of two simultaneous requests can use the same single-use code.
 
+### Rollout rings and audit
+
+The Fedora test uses PostgreSQL and an enrolled device to check rollout health.
+The test verifies that a canary ring moves to pilot with no device errors.
+The test adds an error and verifies that a second ring stops.
+The server saves the device counts and adds the transition to the audit log.
+
 ### Migration acceptance tests
 
 - **Phase 1.** Compile both workspaces in CI with the exact Rust version in ADR-0004 after acceptance.
