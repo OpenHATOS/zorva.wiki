@@ -345,6 +345,9 @@ The server verifies device certificates on HTTPS sync and stores protection even
 The same HTTPS endpoint serves the administrator console.
 The console device page shows compliance, endpoint protection state, private mesh configuration state, and protection events.
 The protection and mesh states come from the last authenticated device sync.
+The device page shows the active signed feed version and the number of files in quarantine.
+The fleet list shows the protection state and the quarantine count.
+The device sends this data during authenticated sync.
 The Fedora RPM and server image install the `zorva-server` and `zorva-relay` executables.
 The `mdm-api` and `mdm-relay` executable names remain aliases.
 
