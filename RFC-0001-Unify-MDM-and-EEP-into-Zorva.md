@@ -483,6 +483,18 @@ The `selinux.recent_denials` check counts denial events in the preceding ten min
 The check reports the count and the limit. The audit records stay on the device.
 The [Fedora audit test](https://github.com/OpenHATOS/zorva/commit/a01f3ab) verifies the check with actual audit events.
 
+### Fedora SELinux policy RPM
+
+The [SELinux policy RPM](https://github.com/OpenHATOS/zorva/commit/2d08b30) loads the policy for the agent.
+The Fedora test installs and upgrades the policy RPM.
+The test confirms that SELinux enforces the agent domain after each operation.
+The test removes the policy RPM and checks the agent file label and the local socket.
+
+The enforcing test covers local protection before enrolment and signed policy after enrolment.
+It also checks WireGuard, MagicDNS and the authenticated relay.
+The [Fedora release recipe](https://github.com/OpenHATOS/zorva/commit/36f66dd) exports the agent, server and policy RPMs after the test passes.
+The export includes the source commit and a SHA-256 checksum for each RPM.
+
 ### Protection policy and offline operation
 
 The Fedora test verifies DNS bypass settings from a local policy before enrolment.
