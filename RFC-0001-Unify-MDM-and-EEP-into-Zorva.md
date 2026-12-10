@@ -287,7 +287,7 @@ Questions that stay open:
 | [25](https://github.com/OpenHATOS/EEP/issues/25) | v0.5 | Keep the requirement for recent SELinux denial counts. The Zorva check packs cover the other posture checks. |
 | [26](https://github.com/OpenHATOS/EEP/issues/26) | v0.5 | Move to the local client backlog. The proposed triage command works without a server. |
 | [27](https://github.com/OpenHATOS/EEP/issues/27), [28](https://github.com/OpenHATOS/EEP/issues/28) | v0.5 | Move to the Zorva detection and event format backlog. |
-| [29](https://github.com/OpenHATOS/EEP/issues/29) | v0.6 | Use Zorva device enrolment, certificate renewal, and revocation. Check the Fedora revocation test result before closure. |
+| [29](https://github.com/OpenHATOS/EEP/issues/29) | v0.6 | Use Zorva device enrolment, certificate renewal, and revocation. The Fedora revocation test passed. Close after maintainer approval. |
 | [33](https://github.com/OpenHATOS/EEP/issues/33) | v0.6 | Move to the Zorva server backlog. |
 | [34](https://github.com/OpenHATOS/EEP/issues/34), [35](https://github.com/OpenHATOS/EEP/issues/35), [36](https://github.com/OpenHATOS/EEP/issues/36), [37](https://github.com/OpenHATOS/EEP/issues/37), [38](https://github.com/OpenHATOS/EEP/issues/38) | v0.7 | Keep for a future sample collection and storage proposal. |
 | [39](https://github.com/OpenHATOS/EEP/issues/39), [40](https://github.com/OpenHATOS/EEP/issues/40), [41](https://github.com/OpenHATOS/EEP/issues/41), [42](https://github.com/OpenHATOS/EEP/issues/42), [43](https://github.com/OpenHATOS/EEP/issues/43) | v0.8 | Keep for a future server analysis proposal. |
@@ -352,6 +352,10 @@ An upgrade moves the old state and makes `/var/lib/mdm-service` an alias.
 The Fedora test restores a file that the old package put in quarantine.
 It applies a local policy before enrolment and verifies signed server policy after enrolment.
 The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
+
+The [Fedora VM test](https://github.com/OpenHATOS/zorva/commit/8c0f2a5) verifies that the server rejects sync after device revocation.
+The agent shows the revoked state and continues to apply its local DNS rules.
+The certificate tests cover enrolment, renewal, and revocation.
 The same HTTPS endpoint serves the administrator console.
 The console device page shows compliance, endpoint protection state, private mesh configuration state, and protection events.
 The protection and mesh states come from the last authenticated device sync.
