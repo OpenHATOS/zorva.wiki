@@ -351,6 +351,10 @@ The device sends this data during authenticated sync.
 The Fedora RPM and server image install the `zorva-server` and `zorva-relay` executables.
 The `mdm-api` and `mdm-relay` executable names remain aliases.
 
+The Helm chart deploys the Zorva server and an optional relay on Kubernetes.
+The server uses a PostgreSQL database and TLS keys from Kubernetes Secrets.
+The server terminates TLS and verifies device certificates.
+
 The Fedora agent RPM installs the unified command as `zorva-cli`.
 The `mdm` command name remains available for existing scripts.
 The status command shows enrolment, policy checks and protection.
