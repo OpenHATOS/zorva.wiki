@@ -325,6 +325,9 @@ The `zorva-agent` crate builds the `zorvad` executable. The Fedora agent runs as
 The packaged agent uses `/run/zorva/zorva.sock` for device management and endpoint protection.
 The default service links `/run/mdm-serviced/ipc.sock` to the new socket for older tools.
 The Fedora upgrade test verifies access through both paths.
+The packaged agent stores its state in `/var/lib/zorva`.
+An upgrade moves the old state and makes `/var/lib/mdm-service` an alias.
+The Fedora test restores a file that the old package put in quarantine.
 It applies a local policy before enrolment and verifies signed server policy after enrolment.
 The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
 The same HTTPS endpoint serves the administrator console.
