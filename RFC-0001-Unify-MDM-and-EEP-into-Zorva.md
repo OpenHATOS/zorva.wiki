@@ -404,6 +404,13 @@ After a restart without the server, the agent applies the saved policy.
 The agent keeps protection events when policy stops upload.
 When policy permits upload again, the server receives the test event once.
 
+### Device sync and certificate renewal
+
+The server requires a valid device certificate for device sync and certificate renewal.
+The certificate must belong to the device in the request.
+A bootstrap request can create a device identity only when its device ID is new.
+The Fedora test verifies device sync and event upload through the packaged HTTPS server.
+
 ### Shared bundle verification
 
 The agent uses one Ed25519 module to verify policy and threat feed bundles.
