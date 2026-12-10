@@ -176,11 +176,11 @@ The planned features that both projects have become one issue each in `OpenHATOS
 | Host isolation | #24 (done) | done in EEP | One isolation function (section 6.3) |
 | USB control | #25 (done) | #21 | One check provider and one enforcement through usbguard |
 | Allowlisting and file integrity | #75 (done) | #22, #23 | One check provider for AIDE and fapolicyd, plus EEP FIM events |
-| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs and the SELinux denial count check. |
+| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs and the SELinux denial count check. EEP #25 closed. |
 | Package vulnerabilities | #18, #19 (completed) | #24 | One inventory, and CVE matching as a new check |
 | Fleet policy and rollout rings | #33 (done) | #31 | One issue |
 | Remote commands | #32 (done) | #30 | One signed command queue |
-| Enrolment and PKI | done (#14) | #29 | Close EEP #29 |
+| Enrolment and PKI | done (#14) | #29 | EEP #29 closed. |
 | Admin authentication | done (#62) | #32 | Keep tenancy from EEP #32 as a new issue |
 
 The table covers only the overlapping features. The EEP issues #19, #20, #26, #27, #28 and #33 to #48 have no row. Section 13 gives the proposed disposition of each issue.
@@ -279,22 +279,22 @@ Decisions made on 2026-12-08:
 Questions that stay open:
 
 - **Mesh (answered on 2026-12-09).** The mesh work (MDM #34 to #40) is merged in `mdm` `main` by MDM #98. The freeze does not depend on this question. Phase 6 ports the code from `main`.
-- **Open EEP issues.** On 2026-12-10, EEP had 23 open feature issues and one dependency dashboard. The table preserves the source issue links and source milestone versions.
+- **EEP issue migration.** The maintainers approved the actions below. The table preserves the source issue links and milestone versions.
 
-| EEP issues | Source milestone | Proposed action |
+| EEP issues | Source milestone | Result |
 |------------|------------------|----------------------|
-| [19](https://github.com/OpenHATOS/EEP/issues/19), [20](https://github.com/OpenHATOS/EEP/issues/20) | v0.4 | Move to the Zorva protection backlog. |
-| [25](https://github.com/OpenHATOS/EEP/issues/25) | v0.5 | Use the Zorva posture checks. The Fedora VM reported recent SELinux denials. Close after maintainer approval. |
-| [26](https://github.com/OpenHATOS/EEP/issues/26) | v0.5 | Move to the local client backlog. The proposed triage command works without a server. |
-| [27](https://github.com/OpenHATOS/EEP/issues/27), [28](https://github.com/OpenHATOS/EEP/issues/28) | v0.5 | Move to the Zorva detection and event format backlog. |
-| [29](https://github.com/OpenHATOS/EEP/issues/29) | v0.6 | Use Zorva device enrolment, certificate renewal, and revocation. The Fedora revocation test passed. Close after maintainer approval. |
-| [33](https://github.com/OpenHATOS/EEP/issues/33) | v0.6 | Move to the Zorva server backlog. |
+| [19](https://github.com/OpenHATOS/EEP/issues/19), [20](https://github.com/OpenHATOS/EEP/issues/20) | v0.4 | Moved to [Zorva #13](https://github.com/OpenHATOS/zorva/issues/13) and [#14](https://github.com/OpenHATOS/zorva/issues/14). |
+| [25](https://github.com/OpenHATOS/EEP/issues/25) | v0.5 | Closed. The Zorva Fedora VM reported recent SELinux denials. |
+| [26](https://github.com/OpenHATOS/EEP/issues/26) | v0.5 | Moved to [Zorva #15](https://github.com/OpenHATOS/zorva/issues/15). |
+| [27](https://github.com/OpenHATOS/EEP/issues/27), [28](https://github.com/OpenHATOS/EEP/issues/28) | v0.5 | Moved to [Zorva #16](https://github.com/OpenHATOS/zorva/issues/16) and [#17](https://github.com/OpenHATOS/zorva/issues/17). |
+| [29](https://github.com/OpenHATOS/EEP/issues/29) | v0.6 | Closed. The Zorva Fedora revocation test passed. |
+| [33](https://github.com/OpenHATOS/EEP/issues/33) | v0.6 | Moved to [Zorva #18](https://github.com/OpenHATOS/zorva/issues/18). |
 | [34](https://github.com/OpenHATOS/EEP/issues/34), [35](https://github.com/OpenHATOS/EEP/issues/35), [36](https://github.com/OpenHATOS/EEP/issues/36), [37](https://github.com/OpenHATOS/EEP/issues/37), [38](https://github.com/OpenHATOS/EEP/issues/38) | v0.7 | Keep for a future sample collection and storage proposal. |
 | [39](https://github.com/OpenHATOS/EEP/issues/39), [40](https://github.com/OpenHATOS/EEP/issues/40), [41](https://github.com/OpenHATOS/EEP/issues/41), [42](https://github.com/OpenHATOS/EEP/issues/42), [43](https://github.com/OpenHATOS/EEP/issues/43) | v0.8 | Keep for a future server analysis proposal. |
 | [44](https://github.com/OpenHATOS/EEP/issues/44) | v0.9 | Keep with the server analysis proposal. |
 | [45](https://github.com/OpenHATOS/EEP/issues/45), [46](https://github.com/OpenHATOS/EEP/issues/46), [47](https://github.com/OpenHATOS/EEP/issues/47), [48](https://github.com/OpenHATOS/EEP/issues/48) | v0.9 | Keep for future fleet response, investigation, and threat intelligence proposals. |
 
-The maintainers approve the proposed actions before they move or close issues.
+EEP issues #34 through #48 remain open for future proposals.
 The [MDM dashboard](https://github.com/OpenHATOS/mdm/issues/7) and [EEP dashboard](https://github.com/OpenHATOS/EEP/issues/61) stay with their source repositories.
 The [Zorva dashboard](https://github.com/OpenHATOS/zorva/issues/4) tracks current dependency updates.
 
