@@ -176,7 +176,7 @@ The planned features that both projects have become one issue each in `OpenHATOS
 | Host isolation | #24 (done) | done in EEP | One isolation function (section 6.3) |
 | USB control | #25 (done) | #21 | One check provider and one enforcement through usbguard |
 | Allowlisting and file integrity | #75 (done) | #22, #23 | One check provider for AIDE and fapolicyd, plus EEP FIM events |
-| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs. Keep the SELinux denial count requirement in section 13. |
+| CIS and SELinux posture | #23, #68 (done) | #25 | Check packs and the SELinux denial count check. |
 | Package vulnerabilities | #18, #19 (completed) | #24 | One inventory, and CVE matching as a new check |
 | Fleet policy and rollout rings | #33 (done) | #31 | One issue |
 | Remote commands | #32 (done) | #30 | One signed command queue |
@@ -284,7 +284,7 @@ Questions that stay open:
 | EEP issues | Source milestone | Proposed action |
 |------------|------------------|----------------------|
 | [19](https://github.com/OpenHATOS/EEP/issues/19), [20](https://github.com/OpenHATOS/EEP/issues/20) | v0.4 | Move to the Zorva protection backlog. |
-| [25](https://github.com/OpenHATOS/EEP/issues/25) | v0.5 | Keep the requirement for recent SELinux denial counts. The Zorva check packs cover the other posture checks. |
+| [25](https://github.com/OpenHATOS/EEP/issues/25) | v0.5 | Use the Zorva posture checks. The Fedora VM reported recent SELinux denials. Close after maintainer approval. |
 | [26](https://github.com/OpenHATOS/EEP/issues/26) | v0.5 | Move to the local client backlog. The proposed triage command works without a server. |
 | [27](https://github.com/OpenHATOS/EEP/issues/27), [28](https://github.com/OpenHATOS/EEP/issues/28) | v0.5 | Move to the Zorva detection and event format backlog. |
 | [29](https://github.com/OpenHATOS/EEP/issues/29) | v0.6 | Use Zorva device enrolment, certificate renewal, and revocation. The Fedora revocation test passed. Close after maintainer approval. |
@@ -477,6 +477,10 @@ The test saves the audit events for review before the policy enters the RPM.
 
 The policy gives the agent access to the DNS port and the netfilter socket.
 It also gives the agent access to its SQLite memory maps and fanotify permission events.
+
+The `selinux.recent_denials` check counts denial events in the preceding ten minutes.
+The check reports the count and the limit. The audit records stay on the device.
+The [Fedora audit test](https://github.com/OpenHATOS/zorva/commit/a01f3ab) verifies the check with actual audit events.
 
 ### Protection policy and offline operation
 
