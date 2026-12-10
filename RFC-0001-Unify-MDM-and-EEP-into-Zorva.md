@@ -326,6 +326,9 @@ The packaged agent uses `/run/zorva/zorva.sock` for device management and endpoi
 The default service links `/run/mdm-serviced/ipc.sock` to the new socket for older tools.
 The Fedora upgrade test verifies access through both paths.
 The packaged agent stores its state in `/var/lib/zorva`.
+The embedded agent stores its device snapshot and protection data in one SQLite database.
+On upgrade, it imports the legacy JSON snapshot once.
+The database stores the signed policy bundle and the verified management address.
 The agent reads standalone policy from `/etc/zorva/agent-policy.json` by default.
 The packaged service reads optional settings from `/etc/zorva/agent.env`.
 The Fedora test verifies the default policy and an explicit path override.
