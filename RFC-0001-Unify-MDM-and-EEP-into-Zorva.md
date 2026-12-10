@@ -445,6 +445,13 @@ The test verifies that a canary ring moves to pilot with no device errors.
 The test adds an error and verifies that a second ring stops.
 The server saves the device counts and adds the transition to the audit log.
 
+### SELinux audit
+
+The Fedora VM audit loads the inherited SELinux policy for the Zorva agent.
+The agent runs in the permissive `mdm_serviced_t` domain with `NoNewPrivileges` active.
+SELinux stays enforcing for the guest.
+The test saves the audit events for review before the policy enters the RPM.
+
 ### Protection policy and offline operation
 
 The Fedora test verifies DNS bypass settings from a local policy before enrolment.
