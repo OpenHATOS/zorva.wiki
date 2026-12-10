@@ -325,6 +325,10 @@ It applies a local policy before enrolment and verifies signed server policy aft
 The server verifies device certificates on HTTPS sync and stores protection events in PostgreSQL.
 The same HTTPS endpoint serves the administrator console.
 
+The Fedora agent RPM installs the Zorva desktop app and its menu entry.
+The desktop app reads device, compliance and protection status through the same local socket.
+The Fedora test opens the installed app as the device user before enrolment.
+
 The Fedora package tests cover download quarantine, CLI restore, Btrfs snapshot restore, and kernel process lineage.
 They also cover execution blocking, startup file audit, DNS rules, and isolation from local, remote, and automatic requests.
 During isolation, the agent keeps access to the verified management address.
