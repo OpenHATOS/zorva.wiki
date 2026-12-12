@@ -66,7 +66,7 @@ These conditions are not in the main path of any task, but they are the most lik
 
 ## Milestone: Telemetry 1: Pipeline and metrics
 
-### Task 1: Spike the OpenObserve ingest and query contract
+### Task 1: Spike the OpenObserve ingest and query contract ([#27](https://github.com/OpenHATOS/zorva/issues/27))
 
 Throwaway code. The result is facts and fixtures, not product code.
 
@@ -82,7 +82,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 6:** Save the three responses as fixtures. Update the research page and RFC-0004 section 13 with the results. Select the stable image tag to pin.
 - [ ] **Step 7:** Commit the fixtures: `git commit -m "Add OpenObserve response fixtures from the telemetry spike"`.
 
-### Task 2: Shared telemetry policy and status types
+### Task 2: Shared telemetry policy and status types ([#28](https://github.com/OpenHATOS/zorva/issues/28))
 
 **Files:**
 - Create: `client/crates/zorva-core/src/telemetry.rs`
@@ -111,7 +111,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 5:** Add the TypeScript types to `server/console/types/mdm.ts`.
 - [ ] **Step 6:** Commit: `Add telemetry policy and status types to zorva-core`.
 
-### Task 3: Ship OpenObserve in Compose and Quadlet
+### Task 3: Ship OpenObserve in Compose and Quadlet ([#29](https://github.com/OpenHATOS/zorva/issues/29))
 
 **Files:**
 - Modify: `server/deploy/compose/compose.yaml`
@@ -128,7 +128,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 6:** Write the administrator guide section (STE).
 - [ ] **Step 7:** Commit: `Ship OpenObserve as a private telemetry store`.
 
-### Task 4: Server OpenObserve client and telemetry status
+### Task 4: Server OpenObserve client and telemetry status ([#30](https://github.com/OpenHATOS/zorva/issues/30))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/mod.rs`, `telemetry/o2.rs`
@@ -152,7 +152,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 4:** Run the tests. Expected: PASS.
 - [ ] **Step 5:** Commit: `Add the OpenObserve client and telemetry status endpoint`.
 
-### Task 5: Server telemetry ingest endpoints
+### Task 5: Server telemetry ingest endpoints ([#31](https://github.com/OpenHATOS/zorva/issues/31))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/ingest.rs`
@@ -177,7 +177,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 4:** Run `cargo test -p zorva-server` and `cargo deny check` in `server/`. Expected: PASS.
 - [ ] **Step 5:** Commit: `Accept device telemetry over mutual TLS and forward it to OpenObserve`.
 
-### Task 6: Agent metric collector
+### Task 6: Agent metric collector ([#32](https://github.com/OpenHATOS/zorva/issues/32))
 
 **Files:**
 - Create: `client/crates/zorva-agent/src/telemetry/mod.rs`, `telemetry/metrics.rs`
@@ -202,7 +202,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 4:** Run the tests and `cargo deny check` in `client/`. Expected: PASS.
 - [ ] **Step 5:** Commit: `Collect host metrics in the OTel format in the agent`.
 
-### Task 7: Agent spool, exporter and telemetry runtime
+### Task 7: Agent spool, exporter and telemetry runtime ([#33](https://github.com/OpenHATOS/zorva/issues/33))
 
 **Files:**
 - Create: `client/crates/zorva-agent/src/telemetry/spool.rs`, `telemetry/exporter.rs`
@@ -231,7 +231,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 4:** Run `cargo test -p zorva-agent`. Expected: PASS.
 - [ ] **Step 5:** Commit: `Spool and upload agent telemetry over the management connection`.
 
-### Task 8: Device user transparency in the CLI
+### Task 8: Device user transparency in the CLI ([#34](https://github.com/OpenHATOS/zorva/issues/34))
 
 **Files:**
 - Modify: `client/crates/zorva-ipc` (requests `TelemetryStatus`, `TelemetryMetrics`), `client/crates/zorva-agent/src/lib.rs` (IPC handlers), `client/crates/zorva-cli/src/lib.rs`
@@ -252,7 +252,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 5:** Write the user page "What Zorva sends to your organization" (STE).
 - [ ] **Step 6:** Commit: `Show telemetry settings and local metrics to the device user`.
 
-### Task 9: Server metric query API
+### Task 9: Server metric query API ([#35](https://github.com/OpenHATOS/zorva/issues/35))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/query.rs`
@@ -277,7 +277,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 4:** Run the tests. Expected: PASS.
 - [ ] **Step 5:** Commit: `Add device metric summary and series endpoints`.
 
-### Task 10: Telemetry policy endpoint and console settings
+### Task 10: Telemetry policy endpoint and console settings ([#36](https://github.com/OpenHATOS/zorva/issues/36))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/policy.rs`, `server/console/components/TelemetrySettings.vue`
@@ -298,7 +298,7 @@ Throwaway code. The result is facts and fixtures, not product code.
 - [ ] **Step 4:** Run `cargo test -p zorva-server` and `npm run build` in `server/console`. Expected: PASS.
 - [ ] **Step 5:** Commit: `Let administrators turn on device telemetry`.
 
-### Task 11: Console Health view
+### Task 11: Console Health view ([#37](https://github.com/OpenHATOS/zorva/issues/37))
 
 This is a different issue, because a reviewer can reject the charts and still accept the settings.
 
@@ -314,7 +314,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 
 ## Milestone: Telemetry 2: Log search
 
-### Task 12: Agent journal collector
+### Task 12: Agent journal collector ([#38](https://github.com/OpenHATOS/zorva/issues/38))
 
 **Files:**
 - Create: `client/crates/zorva-agent/src/telemetry/journal.rs`, `client/crates/zorva-agent/tests/fixtures/journal/*.jsonl`
@@ -342,7 +342,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - [ ] **Step 5:** Coordinate with issue #20 (SELinux): add the permissions for `journalctl` to read `/var/log/journal`.
 - [ ] **Step 6:** Commit: `Collect system journal records for device telemetry`.
 
-### Task 13: Server log search API with audit
+### Task 13: Server log search API with audit ([#39](https://github.com/OpenHATOS/zorva/issues/39))
 
 **Files:**
 - Modify: `server/crates/zorva-server/src/telemetry/query.rs`, `server/crates/zorva-server/src/lib.rs`
@@ -368,7 +368,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - [ ] **Step 4:** Run the tests. Expected: PASS.
 - [ ] **Step 5:** Commit: `Add audited device log search`.
 
-### Task 14: Console Logs view and log settings
+### Task 14: Console Logs view and log settings ([#40](https://github.com/OpenHATOS/zorva/issues/40))
 
 **Files:**
 - Create: `server/console/components/DeviceLogs.vue`
@@ -382,7 +382,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 
 ## Milestone: Telemetry 3: Hardening and release
 
-### Task 15: Helm chart support
+### Task 15: Helm chart support ([#41](https://github.com/OpenHATOS/zorva/issues/41))
 
 **Files:**
 - Create: `server/deploy/helm/zorva/templates/openobserve-statefulset.yaml`, `openobserve-service.yaml`, `openobserve-networkpolicy.yaml`
@@ -393,7 +393,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - [ ] **Step 3:** Verify: `helm lint` and `helm template` pass. Install on a `kind` cluster and confirm that `GET /api/v1/telemetry/status` gives `reachable: true`.
 - [ ] **Step 4:** Commit: `Add OpenObserve to the Helm chart`.
 
-### Task 16: Telemetry status in the desktop GUI and fleet warnings
+### Task 16: Telemetry status in the desktop GUI and fleet warnings ([#42](https://github.com/OpenHATOS/zorva/issues/42))
 
 **Files:**
 - Modify: `client/crates/eep-gui` (status page), `server/console/pages/fleet.vue`
@@ -403,7 +403,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - [ ] **Step 3:** Verify by hand on the VM and in the console.
 - [ ] **Step 4:** Commit: `Show telemetry state in the GUI and fleet list`.
 
-### Task 17: End-to-end VM test, documentation and release
+### Task 17: End-to-end VM test, documentation and release ([#43](https://github.com/OpenHATOS/zorva/issues/43))
 
 **Files:**
 - Modify: the existing VM acceptance scripts (see issue #23), `web/src/content/docs/admin/telemetry.md`, `web/src/content/docs/user/telemetry.md`, `web/src/content/docs/admin/overview.md`
@@ -418,6 +418,27 @@ This is a different issue, because a reviewer can reject the charts and still ac
 
 ## Issue map
 
-The GitHub epic and sub-issues for this plan are listed in the epic issue,
-"Epic: Device telemetry, health metrics and log search". Each task above
-has one issue. The log ingest tests are in task 5.
+Epic: [#44 Epic: Device telemetry, health metrics and log search](https://github.com/OpenHATOS/zorva/issues/44).
+The issues show their blocked-by relations in GitHub. The log ingest tests are in task 5.
+
+| Task | Issue | Milestone |
+|------|-------|-----------|
+| 1 | [#27](https://github.com/OpenHATOS/zorva/issues/27) | Telemetry 1 |
+| 2 | [#28](https://github.com/OpenHATOS/zorva/issues/28) | Telemetry 1 |
+| 3 | [#29](https://github.com/OpenHATOS/zorva/issues/29) | Telemetry 1 |
+| 4 | [#30](https://github.com/OpenHATOS/zorva/issues/30) | Telemetry 1 |
+| 5 | [#31](https://github.com/OpenHATOS/zorva/issues/31) | Telemetry 1 |
+| 6 | [#32](https://github.com/OpenHATOS/zorva/issues/32) | Telemetry 1 |
+| 7 | [#33](https://github.com/OpenHATOS/zorva/issues/33) | Telemetry 1 |
+| 8 | [#34](https://github.com/OpenHATOS/zorva/issues/34) | Telemetry 1 |
+| 9 | [#35](https://github.com/OpenHATOS/zorva/issues/35) | Telemetry 1 |
+| 10 | [#36](https://github.com/OpenHATOS/zorva/issues/36) | Telemetry 1 |
+| 11 | [#37](https://github.com/OpenHATOS/zorva/issues/37) | Telemetry 1 |
+| 12 | [#38](https://github.com/OpenHATOS/zorva/issues/38) | Telemetry 2 |
+| 13 | [#39](https://github.com/OpenHATOS/zorva/issues/39) | Telemetry 2 |
+| 14 | [#40](https://github.com/OpenHATOS/zorva/issues/40) | Telemetry 2 |
+| 15 | [#41](https://github.com/OpenHATOS/zorva/issues/41) | Telemetry 3 |
+| 16 | [#42](https://github.com/OpenHATOS/zorva/issues/42) | Telemetry 3 |
+| 17 | [#43](https://github.com/OpenHATOS/zorva/issues/43) | Telemetry 3 |
+
+Milestones: [Telemetry 1](https://github.com/OpenHATOS/zorva/milestone/6), [Telemetry 2](https://github.com/OpenHATOS/zorva/milestone/7), [Telemetry 3](https://github.com/OpenHATOS/zorva/milestone/8).

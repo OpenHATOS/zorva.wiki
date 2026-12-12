@@ -5,8 +5,8 @@
 - **Authors:** Kerry Hatcher, Claude
 - **Reviewers:** None at this time
 - **PRD:** None
-- **Target milestones:** Telemetry 1: Pipeline and metrics, Telemetry 2: Log search, Telemetry 3: Hardening and release (links in section 15)
-- **Tracking issues:** Epic and sub-issues in section 15
+- **Target milestones:** [Telemetry 1: Pipeline and metrics](https://github.com/OpenHATOS/zorva/milestone/6), [Telemetry 2: Log search](https://github.com/OpenHATOS/zorva/milestone/7), [Telemetry 3: Hardening and release](https://github.com/OpenHATOS/zorva/milestone/8)
+- **Tracking issues:** [#44 Epic: Device telemetry, health metrics and log search](https://github.com/OpenHATOS/zorva/issues/44)
 - **Background research:** [Research: device telemetry and OpenObserve](Research-Device-Telemetry-and-OpenObserve), [ADR-0005](ADR-0005-Send-Device-Telemetry-over-the-Management-Connection), [ADR-0006](ADR-0006-Use-OpenObserve-as-the-Telemetry-Store)
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
@@ -619,4 +619,4 @@ page. The work has three milestones:
 3. **Telemetry 3: Hardening and release.** Helm, GUI, fleet warnings,
    VM end-to-end test, documentation and RFC status.
 
-The epic and the sub-issues are linked from the plan page.
+The epic is [#44](https://github.com/OpenHATOS/zorva/issues/44). The plan page gives the issue for each task.
