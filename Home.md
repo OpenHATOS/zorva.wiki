@@ -16,6 +16,11 @@ For user and administrator documentation, go to
 ## Plans
 
 - [CI migration plan](CI-Migration-Plan) describes the checks for the MDM and EEP import.
+- [Device telemetry implementation plan](Plan-Device-Telemetry) gives the tasks for RFC-0004.
+
+## Device telemetry research
+
+- [Research: device telemetry and OpenObserve](Research-Device-Telemetry-and-OpenObserve). OTel metrics, OpenObserve facts, transport and privacy.
 
 ## Compliance research
 

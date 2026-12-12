@@ -7,6 +7,11 @@
 
 **Plans**
 - [CI migration plan](CI-Migration-Plan)
+- [Device telemetry implementation plan](Plan-Device-Telemetry)
+
+**Device telemetry research**
+
+- [Research: device telemetry and OpenObserve](Research-Device-Telemetry-and-OpenObserve)
 
 **Compliance research**
 

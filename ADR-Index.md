@@ -11,3 +11,5 @@ Use the next free number.
 | [ADR-0002](ADR-0002-Agent-Owns-the-Firewall-Table) | The agent owns one nftables table | proposed | Only the agent writes Zorva firewall rules, in the table `inet zorva`. |
 | [ADR-0003](ADR-0003-Agent-Owns-the-DNS-Stub) | The agent owns one DNS stub | proposed | One local stub answers mesh names, applies block lists and forwards other queries. |
 | [ADR-0004](ADR-0004-Set-the-Minimum-Supported-Rust-Version) | Set the minimum supported Rust version to 1.100 | proposed | One minimum version for the Cargo workspaces of Zorva. |
+| [ADR-0005](ADR-0005-Send-Device-Telemetry-over-the-Management-Connection) | Send device telemetry over the management connection | proposed | Devices send telemetry over mutual TLS to the server, and the server forwards it to the store. |
+| [ADR-0006](ADR-0006-Use-OpenObserve-as-the-Telemetry-Store) | Use OpenObserve as the telemetry store | proposed | One private OpenObserve container keeps device metrics and logs. |
