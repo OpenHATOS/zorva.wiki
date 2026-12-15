@@ -123,7 +123,13 @@ After a start, the agent checks the signature, device ID, and management origin.
 The status does not claim that the saved peer is active.
 [Commit 892ba0b](https://github.com/OpenHATOS/zorva/commit/892ba0b) stops mesh updates when a bootstrap is present.
 The agent keeps the owned interface during a normal stop.
-The agent does not yet restore the peer after a device restart.
+[Commit a8f4ff3](https://github.com/OpenHATOS/zorva/commit/a8f4ff3) adds recovery before sync.
+The agent verifies the saved bootstrap and device key.
+It creates the interface only when no interface uses that name.
+It does not replace an existing route or change the firewall.
+Recovery stops while host isolation is active.
+The agent reports a recovery failure and retries on a later sync.
+A full WireGuard restart test is still necessary.
 Mesh updates stay blocked until the agent can keep the management path.
 The design keeps the signed bootstrap until a verified replacement is active.
 A mesh map must not remove the only peer for the private management endpoint.
@@ -141,7 +147,8 @@ Rollback and management path tests remain necessary.
 This does not yet implement management peer recovery.
 The recovery design must coordinate isolation changes and network changes.
 It must not hold a state lock across an operation with no time limit.
-The agent restores the verified management peer before the first sync after a start.
+The agent attempts to restore a missing management interface before sync.
+An existing interface is not proof that the management peer is active.
 
 ### Existing deployments
 
