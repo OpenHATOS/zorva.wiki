@@ -153,6 +153,9 @@ The proposed assignment states are `pending`, `active`, `removing`, and `conflic
 The server moves an assignment to `active` only after it checks the host peer.
 `removing` keeps the address reserved until the host peer is missing.
 `conflict` keeps the address reserved and shows the operator an error.
+[Commit e6b73ae](https://github.com/OpenHATOS/zorva/commit/e6b73ae) gives host peer commands a time limit and limits error output.
+The server signs the bootstrap before it starts the host command.
+The current server does not yet keep a durable assignment or fence concurrent host operations.
 A peer timeout gives an unknown result. It does not release the assignment.
 The worker reads the host peer after a timeout or start before it changes the peer again.
 
