@@ -72,6 +72,8 @@ These conditions can cause a loss of management access or a duplicate address.
 | RFC-0007-R16 | When a local user views mesh status, the agent SHALL show whether the management path is active or degraded. | Issue #26 |
 | RFC-0007-R17 | When existing assignments conflict, the server SHALL NOT silently reassign either device. | Issue #26 |
 | RFC-0007-R18 | When the agent applies mesh firewall rules, the agent SHALL permit the verified private management path. | Issue #26 |
+| RFC-0007-R19 | While the device is isolated, the agent SHALL preserve the active isolation policy during management recovery. | Issue #26 |
+| RFC-0007-R20 | When a network tool exceeds its deadline, the agent SHALL request termination and report the failure. | Issue #26 |
 
 ## 5. Guide-level explanation
 
@@ -127,6 +129,12 @@ It must give route precedence when a device peer and the management peer overlap
 The firewall must permit the verified management endpoint without a general bypass for other traffic.
 The agent tests the replacement path before it removes the previous peer.
 The agent retains the previous verified configuration when the test fails.
+[Commit abe34f9](https://github.com/OpenHATOS/zorva/commit/abe34f9) gives each mesh network command a time limit.
+The agent requests termination of the direct child if the command exceeds its limit.
+The agent also limits the output from each command.
+This does not yet implement management peer recovery.
+The recovery design must coordinate isolation changes and network changes.
+It must not hold a state lock across an operation with no time limit.
 The agent restores the verified management peer before the first sync after a start.
 
 ### Existing deployments
