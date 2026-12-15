@@ -121,7 +121,10 @@ The procedure is not yet specified.
 [Commit d28293e](https://github.com/OpenHATOS/zorva/commit/d28293e) keeps the signed bootstrap after a successful handoff.
 After a start, the agent checks the signature, device ID, and management origin.
 The status does not claim that the saved peer is active.
-The agent does not yet restore the peer or keep it during a mesh map update.
+[Commit 892ba0b](https://github.com/OpenHATOS/zorva/commit/892ba0b) stops mesh updates when a bootstrap is present.
+The agent keeps the owned interface during a normal stop.
+The agent does not yet restore the peer after a device restart.
+Mesh updates stay blocked until the agent can keep the management path.
 The design keeps the signed bootstrap until a verified replacement is active.
 A mesh map must not remove the only peer for the private management endpoint.
 The design must give the management peer and its allowed IPs in the signed data.
