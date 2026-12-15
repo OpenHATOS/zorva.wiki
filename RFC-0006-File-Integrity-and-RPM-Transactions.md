@@ -76,8 +76,9 @@ The monitor continues to scan when the producer is unavailable.
 
 ### Producer
 
-A candidate producer is an RPM plugin for the target Fedora release.
-The plugin records transaction and per-file outcomes.
+An RPM plugin can record transaction and per-file outcomes.
+The current proposal does not select an in-process RPM plugin.
+A plugin load error can prevent a package transaction.
 The RPM plugin interface has transaction and file hooks.
 The upstream interface documentation says that hook semantics can change.
 The design must identify the target RPM version and callback behavior.
@@ -90,8 +91,8 @@ An incomplete record cannot authorize suppression.
 RPM can disable plugins for one command.
 An active producer does not prove that each transaction used it.
 The RPM plugin loader can report an error if a configured plugin cannot load.
-The design must show if that error can stop a package transaction.
-The producer must satisfy RFC-0006-R8, or the design must use a different producer.
+The Fedora 45 probe confirms that this error can prevent a package transaction.
+The producer must satisfy RFC-0006-R8.
 
 ### Evidence
 
@@ -124,6 +125,11 @@ A test RPM with a failing `%post` script returned an error after its file was in
 Its transaction callback reported failure even though the RPM database listed the package.
 These tests do not establish attribution or prove the complete set of file actions.
 The test guest and its temporary disk were removed.
+A separate guest used a configured plugin file that RPM could not load.
+RPM reported the load error and returned exit code zero.
+The package remained installed after the attempted removal.
+The same removal succeeded when the command used `--noplugins`.
+This result applies only to the tested guest and command.
 
 ### Storage and reports
 
@@ -187,7 +193,7 @@ These sources do not prove that Zorva can attribute a file change safely.
 ## 13. Unresolved questions
 
 - Which RPM versions and file actions can the producer support?
-- Can a plugin load error stop a package transaction on Fedora 45?
+- Which out-of-process producer can supply complete per-file evidence without changing RPM behavior?
 - How can the producer prove before and after states without a race?
 - How does the producer identify an accepted package source and signature?
 - Which file actions and package scriptlets cannot produce complete evidence?
