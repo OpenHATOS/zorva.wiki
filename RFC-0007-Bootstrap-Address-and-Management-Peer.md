@@ -119,6 +119,78 @@ A recovery worker reconciles operations that did not complete before the server 
 If cleanup fails, the status shows an error and the address stays reserved.
 The server must also reconcile peers when the WireGuard interface starts again.
 
+### Proposed assignment records and transaction
+
+This section is a draft proposal. The current server does not use this transaction.
+The database keeps one assignment for each device and one unique active assignment for each address.
+It stores the device ID, canonical IPv4 address, optional IPv6 address, WireGuard public key, and assignment state.
+It also stores the authenticated device identity key and the generation of the assignment.
+The assignment remains reserved during setup, removal, and error recovery.
+A database constraint rejects a second active assignment for the same address or WireGuard key.
+The allocator also checks the current mesh nodes, configured management addresses, and the host peer inventory.
+The inventory includes unknown peers and all of their allowed IP ranges.
+An unknown peer is an exclusion, not proof that the peer belongs to Zorva.
+
+The database transaction locks the enrollment code and the shared allocation authority.
+It checks the code, identity proof, management reservations, and existing assignments with those locks.
+It then records the code use, device, certificate metadata, assignment, and peer intent in one transaction.
+The transaction also records the public response data needed for a retry.
+The certificate has no device private key. The device keeps its private keys locally.
+The transaction commits before the server changes the host peer.
+If the transaction fails, the server does not change the host peer.
+
+Mesh registration uses the same allocation authority and lock sequence.
+A device with an assignment keeps that address during registration.
+A registration with a different WireGuard key stops until a key rotation procedure exists.
+An existing mesh address stays unchanged during import.
+The import stops and reports duplicate or inconsistent records.
+The import does not assign ownership to an unknown host peer from its address alone.
+
+### Proposed peer state and recovery
+
+The proposed assignment states are `pending`, `active`, `removing`, and `conflict`.
+`pending` reserves the address and records the peer operation before the host change.
+The server moves an assignment to `active` only after it checks the host peer.
+`removing` keeps the address reserved until the host peer is missing.
+`conflict` keeps the address reserved and shows the operator an error.
+A peer timeout gives an unknown result. It does not release the assignment.
+The worker reads the host peer after a timeout or start before it changes the peer again.
+
+A per-interface host lock serializes host operations across server processes.
+The operation keeps that lock until its child process exits.
+A database lease alone does not stop a child process after its parent stops.
+The design must test lock retention during process termination and host restart.
+The worker checks the assignment generation before it changes the peer or completes a state transition.
+The worker does not remove or replace a peer without proof of ownership.
+The worker releases an address only after it confirms peer removal and the end of older operations.
+
+### Proposed lost-response recovery
+
+A failed response does not create a second device, certificate, assignment, or peer.
+The transaction stores the public certificate and signed response for a fixed recovery interval.
+A recovery request uses the enrollment code and a new server challenge.
+The device signs the challenge, server origin, device ID, and WireGuard key with its identity key.
+The server checks that proof against the identity and assignment in the committed transaction.
+The server gives the stored response only for the same code, identity, and WireGuard key.
+The server rejects an expired challenge, an expired recovery interval, and a revoked code.
+The recovery interval does not extend when the device retries.
+The existing static CSR and key signatures do not prove freshness.
+The challenge format, rate limit, and code revocation policy need review.
+
+The current in-memory store does not survive a server start.
+A durable local store or an explicit limit on public bootstrap is necessary for the same recovery guarantee.
+The selection is not yet complete. An in-memory lock alone cannot give recovery after a server start.
+
+### Recovery test boundaries
+
+Tests stop the server before and after the transaction commit and each host operation.
+Tests repeat the same request and also change the code, identity, key, and challenge.
+Tests run concurrent allocations in separate server processes and check database uniqueness.
+Tests cover host peers with overlapping ranges, unknown ownership, and changed management DNS answers.
+Tests stop a worker while its child operates and check that a later worker cannot overtake it.
+Tests keep an address reserved after an unknown peer result or a failed removal.
+Tests import legacy mesh nodes without address changes and report conflicting host peers.
+
 ### Mesh registration and the management peer
 
 Mesh registration reads the device assignment and keeps its IPv4 address.
@@ -223,7 +295,8 @@ It does not reserve the bootstrap assignment.
 
 - Which host peer inventory method can prove that a peer belongs to Zorva?
 - How can the server restore peers after an interface restart without changing other owners' peers?
-- What recovery response can safely support a lost enrollment response?
+- What challenge format, rate limit, and revocation policy will the lost-response recovery endpoint use?
+- Which durable local store will support public bootstrap without PostgreSQL?
 - How does an operator migrate a legacy bootstrap peer with no assignment record?
 - How will the signed map represent management addresses and key rotation?
 - How can the agent test a replacement peer before it changes the active interface?
