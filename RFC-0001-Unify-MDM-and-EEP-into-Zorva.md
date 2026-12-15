@@ -462,6 +462,11 @@ The audit log showed no agent domain AVC and reported zero lost events.
 This result does not identify the cause of the incomplete chain.
 [Commit fb8b9e2](https://github.com/OpenHATOS/zorva/commit/fb8b9e2) adds this diagnostic mode.
 The RPM was built from code at commit `111fcb9`, before later changes to `main`.
+A later guest confirmed that the missing parent was still active after the event.
+Its `comm` and `stat` files were visible in the agent mount namespace.
+The test could not run a file-read probe in the agent domain.
+The probe failed when it tried to start `cat`, before it could read the files.
+[Commit 679c5e4](https://github.com/OpenHATOS/zorva/commit/679c5e4) adds the namespace check.
 The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
