@@ -76,6 +76,19 @@ A complete result set replaces the previous results.
 An empty complete result set removes all current results.
 The server keeps the check history.
 
+The agent sends a fingerprint of the check settings for each complete result set.
+The server compares the fingerprint with the policy that applies to the device.
+This policy includes group assignments.
+If the fingerprints do not agree, the server marks the device as `stale`.
+Older agents do not send this fingerprint.
+The server cannot confirm that their check results agree with the policy.
+The server uses this check for device reports, fleet reports, and posture rules in mesh maps.
+The server applies exceptions to scoring.
+Exception expiry is not part of the fingerprint.
+The fleet score is not current if a device has a stale result set or the fleet is empty.
+The server does not count stale failures as current failures.
+The insurance questionnaire returns `unknown` when a device has no current, conclusive results.
+
 Before the server signs a policy, it adds the expiry of each active exception to the applicable check.
 This also applies to devices that have no group.
 The agent continues to evaluate and enforce checks according to their configured modes.
@@ -83,7 +96,6 @@ An exception changes server and local scoring.
 It does not turn off enforcement.
 Local check reports show which checks have an active exception.
 
-For an older agent, an empty result set does not show that the agent has evaluated its policy.
 If a mesh grant requires check results, the server does not use previous results while the current policy has no results.
 
 The source includes enforcement preview, confirmation, a circuit breaker, exception expiry, and compliance reports.
