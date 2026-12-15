@@ -423,6 +423,12 @@ The [packaged event CLI](https://github.com/OpenHATOS/zorva/commit/4777cc9) show
 The Fedora test reads process lineage, execution blocks, and startup file changes with this command.
 It checks that a user without root access cannot read the local events.
 
+[Commit 801f926](https://github.com/OpenHATOS/zorva/commit/801f926) extends execution lineage to 64 observed ancestors.
+The event shows when the walk did not reach a parentless process.
+The agent does not collect ancestor command lines for this event.
+Local tests cover long, missing, and cyclic ancestor chains.
+A Fedora execution test for this change is still necessary.
+
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
 The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
