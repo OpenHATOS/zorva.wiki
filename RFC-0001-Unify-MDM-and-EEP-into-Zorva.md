@@ -499,6 +499,14 @@ The guest disabled `dontaudit` rules for diagnosis.
 This check did not assess all SELinux denials or test the final release RPM.
 [Commit ce62c23](https://github.com/OpenHATOS/zorva/commit/ce62c23) adds this guest test mode.
 
+### External analysis status
+
+The [external analysis run](https://github.com/OpenHATOS/zorva/actions/runs/49667410014) for commit `33fe528` skipped SonarQube Cloud and Snyk.
+This run does not show Sonar or Snyk analysis coverage.
+CodeRabbit submitted review comments on [PR 68](https://github.com/OpenHATOS/zorva/pull/68) and [PR 69](https://github.com/OpenHATOS/zorva/pull/69).
+These reviews do not show coverage for commits that go directly to `main`.
+Issue [23](https://github.com/OpenHATOS/zorva/issues/23) stays open for the service coverage check.
+
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
 The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
