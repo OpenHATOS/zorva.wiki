@@ -516,7 +516,8 @@ Issue [23](https://github.com/OpenHATOS/zorva/issues/23) stays open for the serv
 The [CI run for commit `33fe528`](https://github.com/OpenHATOS/zorva/actions/runs/49667409573) was queued on 2026-12-15.
 New pushes cancelled earlier CI runs, which included the run for the FIM scanner change.
 The [documentation run for commit `1bc348e`](https://github.com/OpenHATOS/zorva/actions/runs/49665044715) built the site.
-Its Pages deployment was still queued at the time of this check.
+Its Pages deployment was queued at the time of this check, and the run was later cancelled.
+The [documentation run for commit `cfa5082`](https://github.com/OpenHATOS/zorva/actions/runs/49672969134) later passed.
 Those runs did not verify the later code on `main` at the time of that check.
 The [CI run for commit `3815286`](https://github.com/OpenHATOS/zorva/actions/runs/49673713848) later passed all jobs.
 That run includes the Rust client, Windows client and server checks.
