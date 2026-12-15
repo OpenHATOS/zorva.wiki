@@ -482,6 +482,13 @@ The `/proc` mount options did not show a `hidepid` setting.
 The test again reported `Permission denied` for the parent `comm` file.
 These observations do not identify the access cause.
 [Commit abb3d18](https://github.com/OpenHATOS/zorva/commit/abb3d18) adds these guest diagnostic checks.
+A later guest test recorded the credentials of the thread that read the parent.
+The thread had UID and GID zero and effective capability mask `000001ffffffffff`.
+The thread ran in the enforcing `mdm_serviced_t` domain.
+The read of the parent `comm` file again returned `Permission denied`.
+The captured audit output reported zero lost events and no agent domain AVC.
+The replacement agent binary SHA-256 was `ea8fc4daa6354120374997aff5d149cd90a7d9f58724f87014a969556a2a5453`.
+The strict lineage check did not pass.
 The access cause and a correction still need investigation.
 The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
 
