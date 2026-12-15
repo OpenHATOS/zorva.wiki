@@ -116,7 +116,11 @@ The registration path checks that the public key agrees with the assignment.
 A key change uses an authenticated and recoverable procedure.
 The procedure is not yet specified.
 
-The agent stores the signed bootstrap until a verified replacement is active.
+[Commit d28293e](https://github.com/OpenHATOS/zorva/commit/d28293e) keeps the signed bootstrap after a successful handoff.
+After a start, the agent checks the signature, device ID, and management origin.
+The status does not claim that the saved peer is active.
+The agent does not yet restore the peer or keep it during a mesh map update.
+The design keeps the signed bootstrap until a verified replacement is active.
 A mesh map must not remove the only peer for the private management endpoint.
 The design must give the management peer and its allowed IPs in the signed data.
 It must give route precedence when a device peer and the management peer overlap.
