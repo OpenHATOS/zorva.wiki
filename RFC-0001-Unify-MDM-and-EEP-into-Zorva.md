@@ -436,7 +436,15 @@ The agent SHA-256 was `b2202739a1d7dc15f7f07a0090af3e61d21175c157a3fa00a2282b7ec
 The CLI SHA-256 was `25ccf41a526d7896d921d994c3ef678f8deb61f82e7b671a96f4b5676e8b9e92`.
 [Commit 4e18e3e](https://github.com/OpenHATOS/zorva/commit/4e18e3e) adds a reusable version of the test.
 The reusable script passed static checks. It was not run again during memory pressure.
-This test does not verify the packaged unit or chains longer than the safety limit.
+A second Fedora 45 guest installed an agent RPM built from source `4e18e3ebbfc15eabe3e30f97be9b5a0374a800cf`.
+The client source is the same as the source in the first test.
+The RPM used debug builds. Its SHA-256 was `c35c6891b5a780c9d91ed34de11a7aac590f0240332e167de85576c660d1b168`.
+The guest used one virtual CPU and 1.5 GiB of memory.
+The packaged unit used a `PrivateTmp=no` drop-in for the system `/tmp` test.
+The unit blocked the binary and recorded 15 ordered ancestors with a complete lineage flag.
+The unit then allowed the binary with a SHA-256 rule.
+[Commit fd6db39](https://github.com/OpenHATOS/zorva/commit/fd6db39) adds the RPM test mode to the script.
+The test did not install the optional SELinux policy RPM or cover chains beyond the safety limit.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
