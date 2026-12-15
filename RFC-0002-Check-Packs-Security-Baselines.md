@@ -69,6 +69,15 @@ The server uses the target device catalog to validate pack parameters.
 Administrators can copy a check pack and edit the copy.
 The administrator assigns the new version to a device to apply it.
 The server signs device policy and stores check results.
+
+The agent sends a complete check result set after it evaluates the current policy.
+If the agent has not evaluated the policy, the server keeps the previous results and marks the device as `stale`.
+A complete result set replaces the previous results.
+An empty complete result set removes all current results.
+The server keeps the check history.
+For an older agent, an empty result set does not show that the agent has evaluated its policy.
+If a mesh grant requires check results, the server does not use previous results while the current policy has no results.
+
 The source includes enforcement preview, confirmation, a circuit breaker, exception expiry, and compliance reports.
 The Fedora release test verifies a local report policy before enrolment and a server policy after enrolment.
 The Fedora two-VM test uses PostgreSQL and the Zorva RPMs.
