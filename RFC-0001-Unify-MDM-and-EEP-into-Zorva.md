@@ -446,6 +446,17 @@ The unit then allowed the binary with a SHA-256 rule.
 [Commit fd6db39](https://github.com/OpenHATOS/zorva/commit/fd6db39) adds the RPM test mode to the script.
 The test did not install the optional SELinux policy RPM or cover chains beyond the safety limit.
 
+A later Fedora guest built and installed the current optional SELinux policy RPM.
+The agent ran in `mdm_serviced_t` while SELinux and that domain were enforcing.
+The agent blocked the binary and recorded an ordered chain, but the chain did not reach a parentless process.
+The event correctly reported `lineage_complete: false`. The strict test did not pass.
+The test did not capture an AVC that explains the missing ancestor.
+A second run used an experimental process reader and had the same result. That code did not merge.
+The clean-code agent RPM SHA-256 was `c35c6891b5a780c9d91ed34de11a7aac590f0240332e167de85576c660d1b168`.
+The policy RPM SHA-256 was `cdc0ad32e4f87f7ab94b4bbd0c2f58cc58cc35e6536ad7396c37b160d60ed194`.
+[Commit 111fcb9](https://github.com/OpenHATOS/zorva/commit/111fcb9) adds the enforcing-policy test mode.
+The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
+
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
 The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
