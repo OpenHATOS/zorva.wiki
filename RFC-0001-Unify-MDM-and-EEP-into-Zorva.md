@@ -517,7 +517,9 @@ The [CI run for commit `33fe528`](https://github.com/OpenHATOS/zorva/actions/run
 New pushes cancelled earlier CI runs, which included the run for the FIM scanner change.
 The [documentation run for commit `1bc348e`](https://github.com/OpenHATOS/zorva/actions/runs/49665044715) built the site.
 Its Pages deployment was still queued at the time of this check.
-These runs do not yet verify the latest code on `main`.
+Those runs did not verify the later code on `main` at the time of that check.
+The [CI run for commit `3815286`](https://github.com/OpenHATOS/zorva/actions/runs/49673713848) later passed all jobs.
+That run includes the Rust client, Windows client and server checks.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
