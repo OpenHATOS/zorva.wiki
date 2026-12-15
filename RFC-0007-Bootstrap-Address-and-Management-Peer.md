@@ -132,6 +132,9 @@ The agent retains the previous verified configuration when the test fails.
 [Commit abe34f9](https://github.com/OpenHATOS/zorva/commit/abe34f9) gives each mesh network command a time limit.
 The agent requests termination of the direct child if the command exceeds its limit.
 The agent also limits the output from each command.
+[Commit 0d174ed](https://github.com/OpenHATOS/zorva/commit/0d174ed) keeps an existing owned interface if configuration fails.
+The failed operation can still change peer or firewall configuration.
+Rollback and management path tests remain necessary.
 This does not yet implement management peer recovery.
 The recovery design must coordinate isolation changes and network changes.
 It must not hold a state lock across an operation with no time limit.
