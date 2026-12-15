@@ -232,7 +232,7 @@ The table covers only the overlapping features. The EEP issues #19, #20, #26, #2
 - **Unauthenticated data.** The EEP heartbeat has no authentication. The merge removes it. All device data goes through the mTLS sync of MDM (RFC-0001-R9).
 - **Signing keys.** Policy bundles and feed bundles use one verification module, but they SHOULD use different signing keys, so that a feed key cannot sign a policy.
 - **Isolation.** Isolation that blocks the server connection prevents remote recovery. RFC-0001-R6 prevents this.
-- **Collected data.** Security events can contain file paths, process command lines and host names. The server keeps them for a time that the administrator sets. The console shows the user what data the agent sends.
+- **Collected data.** Security events can contain file paths, process command lines and host names. Blocked DNS query events contain the source IP address that the DNS listener sees. The server keeps them for a time that the administrator sets. The console shows the user what data the agent sends.
 
 ## 9. Testing
 
