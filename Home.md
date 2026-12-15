@@ -17,6 +17,7 @@ For user and administrator documentation, go to
 
 - [CI migration plan](CI-Migration-Plan) describes the checks for the MDM and EEP import.
 - [Device telemetry implementation plan](Plan-Device-Telemetry) gives the tasks for RFC-0004.
+- [Windows client support plan](Plan-Windows-Clients) covers local protection and fleet management for Windows 10 and 11.
 
 ## Device telemetry research
 

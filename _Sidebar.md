@@ -8,6 +8,7 @@
 **Plans**
 - [CI migration plan](CI-Migration-Plan)
 - [Device telemetry implementation plan](Plan-Device-Telemetry)
+- [Windows client support plan](Plan-Windows-Clients)
 
 **Device telemetry research**
 

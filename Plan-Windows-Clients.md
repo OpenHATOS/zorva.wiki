@@ -1,0 +1,106 @@
+# Windows client support plan
+
+Draft for review, 15 December 2026. This page describes future work.
+
+The goal is to let a family or small office use one policy to check its Windows computers. A local administrator can use the same checks offline. A self-hosted server adds fleet reports, policy assignments and a record of changes. The server can stay on Linux.
+
+## What other tools do
+
+| Tool and source | How it works | Decision for Zorva |
+|---|---|---|
+| [Windows MDM](https://learn.microsoft.com/en-us/windows/client-management/oma-dm-protocol-support) | The Windows client exchanges SyncML messages with a management server. Configuration service providers give access to device settings. | Defer a second enrolment and policy protocol. Examine native MDM independently if administrators need device setup before agent installation. |
+| [Microsoft Intune Management Extension](https://learn.microsoft.com/en-us/intune/device-management/tools/management-extension-windows) | Intune adds an agent for tasks such as app installation and scripts. The agent has its own check-in cycle. | Use one Zorva service for local policy and server contact. Show the time of the last policy check separately from the last device report. |
+| [Wazuh Security Configuration Assessment](https://documentation.wazuh.com/current/user-manual/capabilities/sec-config-assessment/how-to-configure.html) | The installer supplies policies for the operating system. The manager can distribute additional policies to agent groups. | Supply a local Windows check pack. Let the server select checks and parameters. Keep executable code in the client. |
+| [Salt for Windows](https://docs.saltproject.io/en/master/topics/windows/multi-minion.html) | A service account handles computer tasks. A separate process can use the account of the user who logs on. | Separate the service from the status display. Limit the first release to computer policy. |
+
+The service approach gives priority to offline use and self-hosting. It requires an installer and a maintenance process for each client. It has no dependency on Intune, a domain or a paid account. A Zorva enrolment does not register a Windows MDM provider.
+
+## Support limits
+
+Start with the x64 Home and Pro editions of Windows 10 22H2 and Windows 11. Include Enterprise in the group policy tests. Qualify each Windows 11 release while Microsoft supplies updates. Publish the exact editions and builds that pass the tests.
+
+[Microsoft ended regular updates for Windows 10 22H2 on 14 October 2025](https://learn.microsoft.com/en-us/windows/release-health/supported-versions-windows-client). Track [Extended Security Updates](https://learn.microsoft.com/en-us/windows/whats-new/enable-extended-security-updates) and LTSC dates separately. Show a warning if regular support ends. A build number alone cannot prove update entitlement. Show unknown coverage until the administrator verifies it. Keep local checks available.
+
+Add tests for each LTSC release, older Windows 10 builds, ARM64 and x86 before a support claim. Exclude Windows Server and S mode from the first release.
+
+## Start with the current code
+
+At [075e2a1](https://github.com/OpenHATOS/zorva/tree/075e2a1), `zorva-core` has `Platform::Windows`. The agent defaults to Fedora. Its main program and library import Unix file APIs. The disk policy describes Linux volumes. RPM and Flatpak fields have Linux semantics.
+
+Reuse [check packs](RFC-0002-Check-Packs-Security-Baselines) and the existing device identity, policy signature and report formats. Keep shared types in the client workspace under MIT OR Apache-2.0. Keep server changes under AGPL-3.0-only. Check each new dependency in its workspace. Keep server crates out of the client dependency tree.
+
+## Delivery sequence
+
+### 1. Make the client work offline
+
+- [ ] Add a native Windows CI job for the core, IPC, agent and CLI crates. Keep Linux jobs.
+- [ ] Separate platform code for facts, storage, service control, IPC and check providers. Select dependencies by target in Cargo.
+- [ ] Replace Fedora defaults with the actual host name and platform. Exclude Linux commands and file paths from Windows builds.
+- [ ] Register the agent with the Service Control Manager. Use a service identity with the minimum rights for each operation.
+- [ ] Put binaries in Program Files. Restrict changes to policy, state and report files in ProgramData to the service and authorized administrators.
+- [ ] Protect device keys with Windows key storage. Use a local named pipe with access checks for each request.
+- [ ] Give each user a status view at sign-in and a CLI command. Show management status, manager, policy source, settings, results and data that leave the computer.
+- [ ] Supply a signed MSI with install, repair, upgrade and removal actions. Preserve identity and policy on upgrade. Explain data removal before uninstall.
+
+**Exit test.** Install without a network. Apply a local policy file. Restart the computer. Verify that a standard user can read status and cannot change policy. Verify that the service checks policy before logon.
+
+### 2. Supply a Windows baseline in report mode
+
+Use stable check IDs and typed parameters. Use Windows APIs to avoid errors from translated command output.
+
+| Proposed check | Evidence | First action |
+|---|---|---|
+| `windows.firewall.enabled` | Read each profile with [INetFwPolicy2](https://learn.microsoft.com/en-us/windows/win32/api/netfw/nn-netfw-inetfwpolicy2). | List each profile that has no protection. |
+| `windows.defender.realtime` | Read antivirus status, real-time protection and signature age from [Defender](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/defender/msft-mpcomputerstatus). | Explain passive mode. A different antivirus product needs a separate check. |
+| `windows.disk.protected` | Read [protection status](https://learn.microsoft.com/en-us/windows/win32/secprov/getprotectionstatus-win32-encryptablevolume) and encryption progress for the OS volume. | Flag suspended protection. Never collect recovery keys. |
+| `windows.update.restart` | Ask Windows Update Agent if updates require a restart. | Give restart instructions. Report the last update assessment time separately. |
+
+Use `NotApplicable` for a known exclusion and `Unknown` for an unknown check. Use `Error` if a probe fails. A required control without evidence cannot give a pass. Distinguish a policy violation from an incomplete assessment. A clear restart flag gives no proof that all patches are present.
+
+**Exit test.** Compare results with Windows tools on Home and Pro. Include a computer with another antivirus product, a suspended disk protector and a probe with insufficient access rights.
+
+### 3. Connect the self-hosted server
+
+Start the contract work with step 1. Complete step 2 before the fleet trial.
+
+- [ ] Extend `DeviceStatus` in `zorva-core` with optional edition, build, revision, architecture, check capabilities and observation time. Separate report and enforcement capabilities.
+- [ ] Add compatibility fixtures for old and new peers. Preserve signature verification for existing policy bytes. Omit absent fields.
+- [ ] Use the existing enrolment code and mutual TLS flow. Bind each report to the authenticated device. Exercise renewal, revocation and re-enrolment.
+- [ ] Update `zorva-server` inventory, storage, pack resolution, commands, reports and OpenAPI. Use an additive migration. Keep old records readable.
+- [ ] Resolve assignments by platform, edition, build and capability before policy signature. Reject incompatible commands at the API and again on the client.
+- [ ] Exclude RPM, Flatpak, Linux encryption and host isolation actions. Treat absent capabilities as report-only at most. Block writes on incompatible server versions.
+- [ ] Show the effective policy and its source. Keep local settings for unassigned controls. Preview conflicts before enrolment. Use signed assignments for managed controls.
+- [ ] Save the last verified policy atomically. Reject invalid signatures and older revisions. Continue checks and approved enforcement offline.
+- [ ] Bound the report queue by age and size. Show any data loss. Retry with backoff and deduplicate by device and report ID. Keep late reports in history.
+- [ ] Add Windows filters and a baseline template to `server/console`. Show affected and excluded devices before assignment. Show reasons, last contact, evidence age and next steps.
+- [ ] Apply existing administrator permissions and audit changes. Send only necessary facts and check results. Exclude personal files and raw event logs.
+
+**Exit test.** Assign the pack to a group with Fedora and Windows computers. Disconnect Windows, restart it and change the server policy. Reconnect and replay the queue twice. Verify one copy of each result and the latest valid policy. Verify that stale reports cannot replace current results. Confirm that Fedora policy stays intact.
+
+### 4. Add one reversible protection action
+
+Start with an explicit request to enable a Windows Firewall profile. Keep the default in report mode. Keep Defender, encryption and update installation under separate review.
+
+- [ ] Check effective settings and [policy conflicts](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules). Block changes if ownership is unclear or another manager controls the profile.
+- [ ] Preview the exact change and the risk to remote access. Require administrator confirmation. Record the previous value and start a local rollback timer before the change.
+- [ ] Read the effective state again. For remote changes, require a fresh server acknowledgement. For local changes, require local confirmation.
+- [ ] On timeout, restore only the value that Zorva changed if it still matches the Zorva value. Preserve later external changes.
+- [ ] Record the result and reason with the existing enforcement outcomes. Suspend repeated failures. Show recovery instructions on the computer.
+
+**Exit test.** Simulate lost contact and a restart during the trial. Verify local recovery without server access. Verify that a second policy cycle makes no change after success.
+
+### 5. Pilot and release
+
+- [ ] Do all tests on disposable Windows machines. Include a non-English installation, sleep, offline use, certificate expiry and a failed upgrade.
+- [ ] Check installer signatures and access controls. Review privileged code, policy signatures, update delivery and data retention before release.
+- [ ] Deploy the compatible server first. Start with one local computer, then a small mixed fleet in report mode. Enable enforcement on one volunteer computer.
+- [ ] Stop expansion on loss of access, false passes or duplicate identities. Withdraw new assignments and restore the previous signed client if necessary. Retain the compatible server until all clients recover.
+- [ ] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
+
+**Release gate.** Publish results by edition and build. Require successful offline recovery, client downgrade and mixed-version tests before general release.
+
+## Later work
+
+Plan application inventory and patch installation separately. Include maintenance windows and restart consent. Evaluate local file scans with `zorva-protect` and policy-controlled event reports before any claim of independent malware protection. The first baseline checks Windows protection status.
+
+Give [private networking](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS), Windows event collection, USB controls and device isolation separate compatibility and recovery tests. Examine native MDM enrolment if the service cannot meet a documented customer need.
