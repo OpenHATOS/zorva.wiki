@@ -485,6 +485,20 @@ These observations do not identify the access cause.
 The access cause and a correction still need investigation.
 The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
 
+### Fedora enforcing FIM check
+
+A Fedora 45 guest tested the descriptor-based FIM scanner from commit `1bc348e`.
+The guest used one virtual CPU and 1.5 GiB of memory.
+The test installed the agent RPM and optional SELinux policy RPM.
+The test replaced the agent binary with a debug build of the new code.
+The replacement binary SHA-256 was `c3d20bd92268e108772d9113f7eab248325d50a6cdb2b5985b940b7a9d72bc7b`.
+SELinux enforced the `mdm_serviced_t` domain during the test.
+The agent initialized the FIM baseline for `/etc/sudoers.d`.
+The agent recorded an Added event and a Modified event for the test file.
+The guest disabled `dontaudit` rules for diagnosis.
+This check did not assess all SELinux denials or test the final release RPM.
+[Commit ce62c23](https://github.com/OpenHATOS/zorva/commit/ce62c23) adds this guest test mode.
+
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
 The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
