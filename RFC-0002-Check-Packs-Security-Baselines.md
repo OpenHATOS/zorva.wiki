@@ -76,6 +76,12 @@ A complete result set replaces the previous results.
 An empty complete result set removes all current results.
 The server keeps the check history.
 
+Each enabled check has one result with the assigned mode.
+A disabled check has no result.
+The server marks a result set as `stale` if a result is missing, duplicated, not assigned, or has a different mode.
+The server keeps the previous results when it rejects a result set.
+Current device reports, fleet reports, and mesh posture rules use the validated result set.
+
 The agent sends a fingerprint of the check settings for each complete result set.
 The server compares the fingerprint with the policy that applies to the device.
 This policy includes group assignments.
