@@ -475,6 +475,13 @@ Both agents ran in the enforcing `mdm_serviced_t` domain.
 The second test replaced the RPM agent binary and recorded its SHA-256.
 The audit log reported zero lost events in each test.
 [Commit 18326e1](https://github.com/OpenHATOS/zorva/commit/18326e1) adds debug logs and replacement binary support for diagnosis.
+A later test recorded the agent credentials and the `/proc` mount.
+The agent had UID and GID zero and shared the parent user namespace.
+The agent effective capability mask was `000001ffffffffff`.
+The `/proc` mount options did not show a `hidepid` setting.
+The test again reported `Permission denied` for the parent `comm` file.
+These observations do not identify the access cause.
+[Commit abb3d18](https://github.com/OpenHATOS/zorva/commit/abb3d18) adds these guest diagnostic checks.
 The access cause and a correction still need investigation.
 The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
 
