@@ -506,6 +506,11 @@ This run does not show Sonar or Snyk analysis coverage.
 CodeRabbit submitted review comments on [PR 68](https://github.com/OpenHATOS/zorva/pull/68) and [PR 69](https://github.com/OpenHATOS/zorva/pull/69).
 These reviews do not show coverage for commits that go directly to `main`.
 Issue [23](https://github.com/OpenHATOS/zorva/issues/23) stays open for the service coverage check.
+The [CI run for commit `33fe528`](https://github.com/OpenHATOS/zorva/actions/runs/49667409573) was queued on 2026-12-15.
+New pushes cancelled earlier CI runs, which included the run for the FIM scanner change.
+The [documentation run for commit `1bc348e`](https://github.com/OpenHATOS/zorva/actions/runs/49665044715) built the site.
+Its Pages deployment was still queued at the time of this check.
+These runs do not yet verify the latest code on `main`.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
