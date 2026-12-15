@@ -153,6 +153,7 @@ The event includes the decision, the observed outcome, and the reason for a fail
 USB devices can report another device's VID:PID.
 A VID:PID allowlist is a class of device, not a unique identity.
 The preview does not show a device serial to users who cannot read device events.
+The current Zorva preview requires permission to manage USB policy and read protection events.
 The privileged agent controls USB authorization and block-device state.
 The IPC service requires local administrator authorization for a policy change.
 The agent reports a conflict with a different USBGuard owner.
