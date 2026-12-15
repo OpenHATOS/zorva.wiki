@@ -29,6 +29,9 @@ Different device IDs can have the same slot.
 An earlier IPv4 conversion mapped slots 255 and 256 to the same address.
 [Commit a5a69f4](https://github.com/OpenHATOS/zorva/commit/a5a69f4) corrects the conversion for new assignments.
 The mesh registration path keeps the stored address of an existing node.
+[Commit 7084018](https://github.com/OpenHATOS/zorva/commit/7084018) reserves a literal private management IP for mesh registration.
+An existing node with that address gives a conflict error and keeps its address.
+The reservation does not cover DNS names or bootstrap allocation.
 The mesh registration path selects an address from a different set of mesh nodes.
 It can select a different address for the same device.
 The mesh apply path can replace the peer that gives access to the management server.
