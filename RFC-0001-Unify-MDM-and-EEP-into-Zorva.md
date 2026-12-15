@@ -455,6 +455,13 @@ A second run used an experimental process reader and had the same result. That c
 The clean-code agent RPM SHA-256 was `c35c6891b5a780c9d91ed34de11a7aac590f0240332e167de85576c660d1b168`.
 The policy RPM SHA-256 was `cdc0ad32e4f87f7ab94b4bbd0c2f58cc58cc35e6536ad7396c37b160d60ed194`.
 [Commit 111fcb9](https://github.com/OpenHATOS/zorva/commit/111fcb9) adds the enforcing-policy test mode.
+A diagnostic guest repeated the test with the same clean-code agent RPM and enforcing policy.
+The test disabled SELinux `dontaudit` rules only in the disposable guest.
+The missing parent was an `sshd-session` process in `sshd_session_t`.
+The audit log showed no agent domain AVC and reported zero lost events.
+This result does not identify the cause of the incomplete chain.
+[Commit fb8b9e2](https://github.com/OpenHATOS/zorva/commit/fb8b9e2) adds this diagnostic mode.
+The RPM was built from code at commit `111fcb9`, before later changes to `main`.
 The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
