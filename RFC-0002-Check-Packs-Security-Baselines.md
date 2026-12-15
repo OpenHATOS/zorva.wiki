@@ -79,7 +79,9 @@ The server keeps the check history.
 Before the server signs a policy, it adds the expiry of each active exception to the applicable check.
 This also applies to devices that have no group.
 The agent continues to evaluate and enforce checks according to their configured modes.
-An exception changes server scoring and does not turn off enforcement.
+An exception changes server and local scoring.
+It does not turn off enforcement.
+Local check reports show which checks have an active exception.
 
 For an older agent, an empty result set does not show that the agent has evaluated its policy.
 If a mesh grant requires check results, the server does not use previous results while the current policy has no results.
