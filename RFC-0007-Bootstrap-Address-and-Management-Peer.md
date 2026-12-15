@@ -104,6 +104,11 @@ A conflict stops the affected allocation and gives an administrator a recovery p
 ### Enrollment and recovery
 
 The server checks the code and device identity before an assignment.
+[Commit ec41d99](https://github.com/OpenHATOS/zorva/commit/ec41d99) adds an identity signature for the device WireGuard key.
+The signature covers a domain separator, the device ID, and the decoded public key.
+The server checks the signature before it provisions a peer.
+The agent update must precede the server update for bootstrap enrollment.
+This signature does not give a replay or lost-response recovery procedure.
 The server records a durable intent before it changes a host peer.
 The server does not release an address while a peer can use it.
 The design must give the transaction boundary for the code, certificate, and assignment.
