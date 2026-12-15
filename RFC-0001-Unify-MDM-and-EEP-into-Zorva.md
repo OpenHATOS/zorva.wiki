@@ -427,7 +427,16 @@ It checks that a user without root access cannot read the local events.
 The event shows when the walk did not reach a parentless process.
 The agent does not collect ancestor command lines for this event.
 Local tests cover long, missing, and cyclic ancestor chains.
-A Fedora execution test for this change is still necessary.
+A Fedora 45 cloud guest tested source commit `801f926a460c6f9d3525ff70222d6c53de7a3afe`.
+The test used one guest with one virtual CPU and 1.5 GiB of memory.
+The agent and CLI were debug binaries, not RPM packages.
+The test blocked a binary and recorded 15 root-first ancestors with a complete lineage flag.
+The test then allowed the binary with a SHA-256 rule and ran it again.
+The agent SHA-256 was `b2202739a1d7dc15f7f07a0090af3e61d21175c157a3fa00a2282b7ec104a22f`.
+The CLI SHA-256 was `25ccf41a526d7896d921d994c3ef678f8deb61f82e7b671a96f4b5676e8b9e92`.
+[Commit 4e18e3e](https://github.com/OpenHATOS/zorva/commit/4e18e3e) adds a reusable version of the test.
+The reusable script passed static checks. It was not run again during memory pressure.
+This test does not verify the packaged unit or chains longer than the safety limit.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
