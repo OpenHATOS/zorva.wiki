@@ -467,6 +467,15 @@ Its `comm` and `stat` files were visible in the agent mount namespace.
 The test could not run a file-read probe in the agent domain.
 The probe failed when it tried to start `cat`, before it could read the files.
 [Commit 679c5e4](https://github.com/OpenHATOS/zorva/commit/679c5e4) adds the namespace check.
+An instrumented agent reported `Permission denied` for the missing parent `comm` file.
+A second test used a candidate agent that read the name from `stat`.
+That agent reported `Permission denied` for the same parent `stat` file.
+The candidate did not complete the lineage and did not merge.
+Both agents ran in the enforcing `mdm_serviced_t` domain.
+The second test replaced the RPM agent binary and recorded its SHA-256.
+The audit log reported zero lost events in each test.
+[Commit 18326e1](https://github.com/OpenHATOS/zorva/commit/18326e1) adds debug logs and replacement binary support for diagnosis.
+The access cause and a correction still need investigation.
 The access limit needs diagnosis. Do not claim a complete lineage for that confined case.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
