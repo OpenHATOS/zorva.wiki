@@ -129,7 +129,9 @@ It creates the interface only when no interface uses that name.
 It does not replace an existing route or change the firewall.
 Recovery stops while host isolation is active.
 The agent reports a recovery failure and retries on a later sync.
-A full WireGuard restart test is still necessary.
+[Commit 8a69019](https://github.com/OpenHATOS/zorva/commit/8a69019) tests WireGuard recovery in isolated network namespaces.
+The tests check route conflicts and traffic after interface removal and recovery.
+A Fedora enrollment and authenticated sync test is still necessary.
 Mesh updates stay blocked until the agent can keep the management path.
 The design keeps the signed bootstrap until a verified replacement is active.
 A mesh map must not remove the only peer for the private management endpoint.
