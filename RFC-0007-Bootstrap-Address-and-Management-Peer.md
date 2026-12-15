@@ -26,7 +26,9 @@ The proposal covers the server, the local agent, and the upgrade path.
 
 The current bootstrap derives a slot from part of the device ID.
 Different device IDs can have the same slot.
-The current IPv4 conversion also maps slots 255 and 256 to the same address.
+An earlier IPv4 conversion mapped slots 255 and 256 to the same address.
+[Commit a5a69f4](https://github.com/OpenHATOS/zorva/commit/a5a69f4) corrects the conversion for new assignments.
+The mesh registration path keeps the stored address of an existing node.
 The mesh registration path selects an address from a different set of mesh nodes.
 It can select a different address for the same device.
 The mesh apply path can replace the peer that gives access to the management server.
@@ -171,7 +173,8 @@ If cleanup fails, an address can stay reserved until an administrator acts.
 ## 11. Rationale and alternatives
 
 - A durable assignment can survive a restart and enforce uniqueness.
-- A hash of the device ID cannot prevent address collisions.
+- The slot conversion now gives a different IPv4 address for each usable slot.
+A hash of the device ID cannot prevent two devices from selecting the same slot.
 - A separate bootstrap pool does not preserve the address during mesh registration.
 - A silent reassignment can interrupt management traffic.
 
