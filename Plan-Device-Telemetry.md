@@ -124,6 +124,10 @@ The shared telemetry types are in [commit aa04e6e](https://github.com/OpenHATOS/
 
 **Issue:** [#29](https://github.com/OpenHATOS/zorva/issues/29)
 
+The deployment is in [commit 9023d9f](https://github.com/OpenHATOS/zorva/commit/9023d9f).
+The derived image adds a health probe and a BusyBox shell to the pinned O2 image.
+Podman Compose 1.6 uses the shell to start the probe.
+
 **Files:**
 - Modify: `server/deploy/compose/compose.yaml`
 - Create: `server/deploy/quadlet/zorva-openobserve.container`, `server/deploy/quadlet/zorva-openobserve.volume`
@@ -132,7 +136,7 @@ The shared telemetry types are in [commit aa04e6e](https://github.com/OpenHATOS/
 - Create: CI check in the existing server workflow
 
 - [ ] **Step 1: Write the failing CI check:** a step that runs `yq '.services.openobserve.ports' server/deploy/compose/compose.yaml` and fails if the output is not `null`. It also fails if `services.openobserve` is missing.
-- [ ] **Step 2:** Add the `openobserve` service: the pinned image from task 1, volume `openobserve-data:/data`, environment `ZO_ROOT_USER_EMAIL=zorva-server@localhost`, `ZO_ROOT_USER_PASSWORD=${ZORVA_O2_PASSWORD:?set ZORVA_O2_PASSWORD}`, `ZO_DATA_DIR=/data`, `ZO_COMPACT_DATA_RETENTION_DAYS=${ZORVA_TELEMETRY_RETENTION_DAYS:-14}`, `ZO_TELEMETRY=false`, and a health check on `/healthz`. No `ports`.
+- [ ] **Step 2:** Add the `openobserve` service: the pinned image from task 1, volume `openobserve-data:/data`, environment `ZO_ROOT_USER_EMAIL=zorva-server@example.com`, `ZO_ROOT_USER_PASSWORD=${ZORVA_O2_PASSWORD:?set ZORVA_O2_PASSWORD}`, `ZO_DATA_DIR=/data`, `ZO_COMPACT_DATA_RETENTION_DAYS=${ZORVA_TELEMETRY_RETENTION_DAYS:-14}`, `ZO_TELEMETRY=false`, and a health check on `/healthz`. No `ports`.
 - [ ] **Step 3:** Add `ZORVA_O2_URL=http://openobserve:5080`, `ZORVA_O2_USER` and `ZORVA_O2_PASSWORD` to the `server` service. Do not make `server` depend on `openobserve` being healthy (RFC-0004-R19).
 - [ ] **Step 4:** Write the Quadlet files with the same values and `Network=zorva.network`.
 - [ ] **Step 5:** Verify: `podman compose -f server/deploy/compose/compose.yaml config` succeeds. Then `podman compose up -d` and `podman compose exec server curl -s http://openobserve:5080/healthz` gives `{"status":"ok"}`. `ss -ltn` on the host does not show 5080.
