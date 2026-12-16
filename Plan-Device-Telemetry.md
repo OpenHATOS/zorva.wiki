@@ -320,6 +320,8 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 
 **Issue:** [#36](https://github.com/OpenHATOS/zorva/issues/36)
 
+**Status:** Implemented in [d4d50e5](https://github.com/OpenHATOS/zorva/commit/d4d50e5). The fleet controls are on the Managed Fleet page. The console identifies log collection as not yet available.
+
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/policy.rs`, `server/console/components/TelemetrySettings.vue`
 - Modify: `server/crates/zorva-server/src/lib.rs`, `server/console/pages/devices/[id].vue`, `server/console/pages/fleet.vue` (bulk action), `server/console/composables/useMdmApi.ts`, `web/src/content/docs/admin/telemetry.md`
@@ -328,16 +330,16 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 - Consumes: `TelemetryPolicy::validate` (task 2), `record_admin_audit`
 - Produces: `PUT /api/v1/devices/{id}/telemetry-policy`, body `TelemetryPolicy | null`, returns `DeviceSpec`
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Test the policy behavior:**
   - `telemetry_policy_put_keeps_other_spec_fields`: checks, packages and protection stay the same
   - `telemetry_policy_put_rejects_invalid` (400)
   - `telemetry_policy_put_requires_admin`: `Viewer` gets 403
   - `telemetry_policy_put_writes_audit_event` (`telemetry.policy.update`)
   - `telemetry_policy_reaches_agent_in_signed_bundle`: after the PUT, the next sync bundle has `spec.telemetry`
-- [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement the endpoint and the console component. The component shows the privacy note in RFC-0004 section 5.1 and the "not available" message when `GET /telemetry/status` gives `configured: false`.
-- [ ] **Step 4:** Run `cargo test -p zorva-server` and `npm run build` in `server/console`. Expected: PASS.
-- [ ] **Step 5:** Commit: `Let administrators turn on device telemetry`.
+- [x] **Step 2:** Test atomic audit rollback and concurrent specification updates with PostgreSQL.
+- [x] **Step 3:** Implement the endpoint and console controls. The controls show the privacy note and a message when the telemetry store is not configured.
+- [x] **Step 4:** Run the server tests, Clippy, console generation, and documentation build. Check the console in a browser.
+- [x] **Step 5:** Commit: `Let administrators turn on device telemetry`.
 
 ### Task 11: Console Health view
 

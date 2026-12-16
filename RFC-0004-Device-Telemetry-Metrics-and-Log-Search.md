@@ -113,6 +113,11 @@ To change many devices at one time, select the devices on the fleet page,
 then select **Telemetry settings**. The console applies the same settings
 to each selected device.
 
+The console applies bulk changes to one device at a time. It reports failed
+devices and keeps them selected. A device can use group settings or an
+explicit device override. An override with both signals off disables telemetry
+for that device. The console shows that log collection is not yet available.
+
 The console shows this note below the log setting:
 
 > System logs can contain user names and file names. Zorva does not send
@@ -419,6 +424,9 @@ endpoint `GET /api/v1/telemetry/status` returns
 | `GET /api/v1/devices/{id}/telemetry/metrics?metric=<name>&range=1h\|24h\|7d` | Owner, Admin, Viewer | Time series: `{ metric, unit, step_secs, series: [{ labels, points: [[ts, value]] }] }` |
 | `POST /api/v1/devices/{id}/logs/search` | Owner, Admin | Log page (below) |
 | `PUT /api/v1/devices/{id}/telemetry-policy` | Owner, Admin | Sets only `spec.telemetry` (or removes it when the body is `null`). The server validates it, writes an audit event `telemetry.policy.update`, and returns the new `DeviceSpec`. The existing `PUT /spec` replaces the full spec, so it is not safe for this use. |
+
+The policy update and audit event use one transaction. A `null` body removes
+the device override. The device can then inherit telemetry from its group.
 
 Metric queries:
 
