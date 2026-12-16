@@ -136,6 +136,33 @@ The requested roles are Read-Only, Triage Analyst, Reverse Engineer, Incident Re
 An examination of each action in the permission matrix is necessary before implementation.
 A migration map is necessary for the current `Owner`, `Admin`, and `Viewer` roles.
 A role name alone does not give access to a resource in a different tenant.
+The following matrix is a draft for review.
+It does not change the current server permissions.
+Each permission applies only to an approved tenant membership.
+A blank permission means the role cannot do that action.
+
+| Action group | Read-Only | Triage Analyst | Reverse Engineer | Incident Responder | Global Admin |
+|---|---|---|---|---|---|
+| Read device inventory, check status, and compliance reports | Yes | Yes | Yes | Yes | Yes |
+| Read protection events and triage data |  | Yes | Yes | Yes | Yes |
+| Read device secrets or recovery keys |  |  |  |  | Yes, with a separate approval |
+| Change isolation state |  |  |  | Yes | Yes |
+| Create a remote command |  |  |  | Yes, for approved command types | Yes |
+| Change packs, assignments, exceptions, or rollouts |  |  |  |  | Yes |
+| Change enrollment, administrator roles, mesh grants, or destinations |  |  |  |  | Yes |
+| Read or export administrator audit records |  |  |  |  | Yes |
+| Register the operator's own sign-in key or end the operator's session | Yes | Yes | Yes | Yes | Yes |
+
+The current server has no reverse-engineering sample API.
+The matrix gives no sample permission until that API and its privacy controls exist.
+The matrix gives no role a cross-tenant permission by itself.
+The review must define the approved remote command types and secret approval process.
+The review must also assign each route and HTTP method to an action group.
+The current `Viewer` can read more data than the proposed Read-Only role.
+A migration must not silently remove that access from an existing administrator.
+The migration plan must show the changes and give a recovery path.
+Unknown roles and unmapped actions must not receive access.
+
 The audit design must identify the integrity key, verification process, and recovery behavior.
 A local hash chain alone does not protect records from an administrator who controls its key.
 
