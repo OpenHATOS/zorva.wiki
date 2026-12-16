@@ -669,6 +669,10 @@ The test passed with SELinux enforcement and the desktop protection views.
 The test used `zorva-relay` for private HTTPS.
 The manifest below gives the checksums for the three RPMs.
 The hosted checks passed. [CI](https://github.com/OpenHATOS/zorva/actions/runs/48577913825) · [CodeQL](https://github.com/OpenHATOS/zorva/actions/runs/48577911392)
+The [Fedora pre-release](https://github.com/OpenHATOS/zorva/releases/tag/v0.1.0-fedora.1) publishes the three RPMs and this manifest.
+The release tag points to `7acc8f5`, not the current `main`.
+The RPMs are unsigned. The checksums identify corruption but do not authenticate the publisher.
+The release assets have the same SHA-256 values as the manifest below.
 
 ```text
 fc723fe9b39e231dcc27a1c3b20cca74a24f0917d025e9aaa9e9ece8dcc32805  SOURCE_COMMIT
