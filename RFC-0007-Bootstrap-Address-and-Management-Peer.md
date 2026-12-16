@@ -107,6 +107,12 @@ The server checks the code and device identity before an assignment.
 [Commit ec41d99](https://github.com/OpenHATOS/zorva/commit/ec41d99) adds an identity signature for the device WireGuard key.
 The signature covers a domain separator, the device ID, and the decoded public key.
 The server checks the signature before it provisions a peer.
+The RPM has an optional systemd drop-in for `CAP_NET_ADMIN`.
+[Commit 7d04a52](https://github.com/OpenHATOS/zorva/commit/7d04a52) adds the drop-in and its instructions.
+The capability gives the server broad control of the host network.
+An isolated test used a non-root process with this capability to add and remove a WireGuard peer.
+The test used isolated user and network namespaces.
+The test did not use the packaged systemd service or a VPS.
 The agent update must precede the server update for bootstrap enrollment.
 This signature does not give a replay or lost-response recovery procedure.
 The server records a durable intent before it changes a host peer.
