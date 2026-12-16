@@ -114,6 +114,17 @@ The mock provider used HTTP on the local host.
 The test reached the console and received an Owner session from the in-memory store.
 The test did not use an external identity provider or prove tenant isolation.
 The server does not validate an ID token or associate accounts with an issuer and subject.
+A verifier must check the signature, issuer, audience, expiry, nonce, and user-info subject.
+It must also check the authorized party and the token issue time.
+The verifier must use the configured issuer and trusted provider keys.
+The account migration must not associate an existing account from an email claim alone.
+
+A dependency check on 2026-12-15 found 65 unvetted packages with `openidconnect` 4.0.1.
+The check used `cargo vet --locked` with default features disabled.
+`jsonwebtoken` 9.3.1 added one unvetted package but has [CVE-2026-25537](https://nvd.nist.gov/vuln/detail/CVE-2026-25537).
+`jsonwebtoken` 12.0.0 with AWS-LC added seven unvetted packages.
+These results are not an audit and do not give approval for a dependency.
+No candidate is part of the server at this time.
 
 The memory store has separate maps for devices, authentication, checks, packs, fleet, alerts, and mesh.
 Each store operation must use the same tenant rules as PostgreSQL.
