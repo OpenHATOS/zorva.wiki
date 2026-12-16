@@ -527,6 +527,10 @@ With a shared schema, seven tests failed after earlier tests left fixtures in th
 A local test on PostgreSQL 18 passed all 40 tests with the new procedure.
 The local test used a disposable container with one CPU and a 512 MiB memory limit.
 This result does not replace a hosted CI test or a Fedora VM test.
+At the same commit, the local server library tests passed 142 tests and skipped 45 ignored tests.
+The local protection library tests passed 121 tests and skipped one ignored test.
+These tests do not verify the Fedora execution guard on the current commit.
+At this check, the [hosted CI test](https://github.com/OpenHATOS/zorva/actions/runs/49718188380) stayed in the queue.
 
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
