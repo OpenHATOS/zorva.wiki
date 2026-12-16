@@ -71,6 +71,8 @@ Use `NotApplicable` for a known exclusion and `Unknown` for an unknown check. Us
 
 ### 3. Connect the self-hosted server
 
+[PR 78](https://github.com/OpenHATOS/zorva/pull/78) saves a verified policy and its revision together. Each Windows queue belongs to one device and manager. It holds up to 96 reports for seven days within 512 KiB. The agent counts reports it discards without confirmation. The server records each report once. Late reports do not replace newer results. Channel settings can suppress repeat notifications.
+
 [PR 77](https://github.com/OpenHATOS/zorva/pull/77) adds device and group previews. The server excludes incompatible checks before it signs a policy. The agent checks compatibility again. Unassigned checks and their results stay on the computer. The server uses the Windows baseline to score reports.
 
 [PR 76](https://github.com/OpenHATOS/zorva/pull/76) adds a Windows service enrolment procedure. The administrator confirms the manager and the check settings. The server verifies the settings when it uses the code. Certificate recovery requires a fresh code without a default pack. A revoked identity cannot enrol again.
@@ -86,8 +88,8 @@ Start the contract work with step 1. Complete step 2 before the fleet trial.
 - [x] Resolve assignments by platform, edition, build and capability before policy signature. Reject incompatible commands at the API and again on the client.
 - [x] Exclude RPM, Flatpak, Linux encryption and host isolation actions. Treat absent capabilities as report-only at most. Block writes on incompatible server versions.
 - [ ] Show the effective policy and its source. Keep local settings for unassigned controls. Preview conflicts before enrolment. Use signed assignments for managed controls.
-- [ ] Save the last verified policy atomically. Reject invalid signatures and older revisions. Continue checks and approved enforcement offline.
-- [ ] Bound the report queue by age and size. Show any data loss. Retry with backoff and deduplicate by device and report ID. Keep late reports in history.
+- [x] Save the last verified policy atomically. Reject invalid signatures and older revisions. Continue checks and approved enforcement offline.
+- [x] Bound the report queue by age and size. Show any data loss. Retry with backoff and deduplicate by device and report ID. Keep late reports in history.
 - [ ] Add Windows filters and a baseline template to `server/console`. Show affected and excluded devices before assignment. Show reasons, last contact, evidence age and next steps.
 - [ ] Apply existing administrator permissions and audit changes. Send only necessary facts and check results. Exclude personal files and raw event logs.
 
