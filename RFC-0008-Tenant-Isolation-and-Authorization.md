@@ -161,6 +161,9 @@ A role name alone does not give access to a resource in a different tenant.
 [Commit dc29694](https://github.com/OpenHATOS/zorva/commit/dc29694) prevents role changes that remove the last Owner.
 The role update checks that the requester is a current Owner.
 The memory and PostgreSQL tests include concurrent role changes.
+[Commit b28f88a](https://github.com/OpenHATOS/zorva/commit/b28f88a) commits a role change and its success audit record together.
+A PostgreSQL test rejects the audit record and checks that the role does not change.
+This change does not make the audit records immutable or cover all administrator actions.
 The server does not yet isolate tenants or use the proposed role matrix.
 
 The following matrix is a draft for review.
