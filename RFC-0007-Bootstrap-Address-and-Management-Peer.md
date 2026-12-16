@@ -174,6 +174,10 @@ A per-interface host lock serializes host operations across server processes.
 The operation keeps that lock until its child process exits.
 A database lease alone does not stop a child process after its parent stops.
 The design must test lock retention during process termination and host restart.
+A local process test used `flock --exclusive --no-fork` from util-linux 2.42.4.
+The lock stayed active after the launcher stopped and until the child process exited.
+This test did not use `wg`, systemd, containers, or a host restart.
+It does not prove shared lock paths, peer ownership, or safe network recovery.
 The worker checks the assignment generation before it changes the peer or completes a state transition.
 The worker does not remove or replace a peer without proof of ownership.
 The worker releases an address only after it confirms peer removal and the end of older operations.
