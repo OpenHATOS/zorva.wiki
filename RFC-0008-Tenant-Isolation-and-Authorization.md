@@ -1,0 +1,193 @@
+# RFC-0008: Tenant Isolation and Authorization
+
+- **Status:** draft
+- **Date:** 2026-12-15
+- **Authors:** Zorva contributors
+- **Reviewers:** Not yet assigned
+- **PRD:** None
+- **Target milestones:** None
+- **Tracking issues:** [Zorva #12](https://github.com/OpenHATOS/zorva/issues/12)
+- **Background research:** None
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+"OPTIONAL" in this document are to be interpreted as described in BCP 14
+[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119)
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when,
+they appear in all capitals, as shown here.
+
+## 1. Summary
+
+This draft proposes a tenant boundary for the management server.
+It identifies the data, authorization, migration, and test work for issue #12.
+The current server does not have this tenant boundary.
+
+## 2. Motivation
+
+An operator can currently manage the full server fleet.
+The server has `Owner`, `Admin`, and `Viewer` roles.
+The database does not give a tenant to each device or administrator.
+Thus, the current server does not isolate different organizations.
+
+## 3. Goals and non-goals
+
+### Goals
+
+- Isolate each tenant's devices, policies, events, and administration data.
+- Add explicit permissions for the roles in issue #12.
+- Keep the single-organization self-hosted setup usable.
+- Keep existing device identities and offline client behavior.
+
+### Non-goals
+
+- Claim isolation from a database superuser or server host administrator.
+- Change local device policy when the server is offline.
+- Enable new telemetry or log collection.
+
+## 4. Requirements
+
+| ID | Requirement | Implements |
+|----|-------------|------------|
+| RFC-0008-R1 | When an operator requests tenant data, the server SHALL authorize the operator for that tenant before it returns the data. | Issue #12 |
+| RFC-0008-R2 | When an operator requests a mutation, the server SHALL authorize the action for the operator's role and tenant. | Issue #12 |
+| RFC-0008-R3 | When a request names a resource from another tenant, the server SHALL return an RFC 9457 `403 Forbidden` response. | Issue #12 |
+| RFC-0008-R4 | When the server processes device traffic, the server SHALL derive the tenant from the authenticated device identity. | Issue #12 |
+| RFC-0008-R5 | When the server creates a tenant-owned resource, the server SHALL bind the resource to the authorized tenant. | Issue #12 |
+| RFC-0008-R6 | When a database relationship connects tenant-owned resources, the database SHALL reject relationships across tenants. | Issue #12 |
+| RFC-0008-R7 | When a background task processes tenant data, the task SHALL use the tenant of the associated resource. | Issue #12 |
+| RFC-0008-R8 | When a migration assigns existing data to a default tenant, the migration SHALL preserve the existing resource identities. | Issue #12 |
+| RFC-0008-R9 | When an operator action changes tenant data, the server SHALL record the actor, tenant, action, result, and time. | Issue #12 |
+| RFC-0008-R10 | When an operator requests an action without the required permission, the server SHALL return an RFC 9457 `403 Forbidden` response. | Issue #12 |
+| RFC-0008-R11 | When the server cannot establish the tenant context, the server SHALL deny the request. | Issue #12 |
+| RFC-0008-R12 | When a server restarts or a database connection returns to the pool, the server SHALL NOT reuse a tenant context for another request. | Issue #12 |
+| RFC-0008-R13 | When the device has no server connection, the client SHALL continue to apply its last local policy. | Mission |
+| RFC-0008-R14 | When the server records an operator action, the server SHALL make an unauthorized change to that record detectable. | Issue #12 |
+
+## 5. Guide-level explanation
+
+This section describes the target behavior, not current behavior.
+An administrator selects an organization for a session.
+The console shows only resources for that organization.
+A user with no permission for an action receives a `403` response.
+A self-hosted server can use one default organization.
+The server does not need a hosted service for this mode.
+
+## 6. Reference-level explanation
+
+### Current boundary
+
+The `devices` table has a device ID but no tenant ID.
+The `admin_users` table has a global email constraint and role.
+The `admin_sessions` table refers to a user, not a tenant membership.
+Device certificates, event tables, queues, packs, and mesh tables need a scope review.
+The memory store also needs the same boundary as PostgreSQL.
+
+### Proposed context and data model
+
+The server authenticates an administrator before it selects a tenant context.
+A tenant membership binds the administrator, tenant, and role.
+A client-supplied tenant ID alone does not prove membership.
+Device enrollment binds a device and its certificate to one tenant.
+Device sync derives its context from the verified certificate and device record.
+The application uses that context for every tenant-owned resource operation.
+The database enforces tenant-consistent relationships.
+The design review must classify each table, cache, queue, file, and background task.
+A global resource needs an explicit owner and a documented access rule.
+
+PostgreSQL row security is a possible second boundary.
+The application cannot rely on it until the connection role and pool behavior have tests.
+PostgreSQL states that superusers and roles with `BYPASSRLS` bypass row security.
+A table owner normally bypasses row security unless it forces that policy.
+See [PostgreSQL row security](https://www.postgresql.org/docs/18/ddl-rowsecurity.html).
+The final design must also define transaction and connection reset behavior.
+
+### Roles and audit
+
+The requested roles are Read-Only, Triage Analyst, Reverse Engineer, Incident Responder, and Global Admin.
+An examination of each action in the permission matrix is necessary before implementation.
+A migration map is necessary for the current `Owner`, `Admin`, and `Viewer` roles.
+A role name alone does not give access to a resource in a different tenant.
+The audit design must identify the integrity key, verification process, and recovery behavior.
+A local hash chain alone does not protect records from an administrator who controls its key.
+
+### Migration and rollout
+
+The migration creates a default tenant for existing deployments.
+It assigns each existing tenant-owned row before it enforces non-null constraints.
+A preflight inventory and a backup are necessary before a production migration.
+The migration must stop if it cannot assign an existing resource safely.
+The rollout must not permit multiple tenants until all resource paths have isolation tests.
+Rollback and restore need a tested procedure before release.
+
+## 7. Mission alignment
+
+- **Client without a server:** The local agent keeps its last policy when offline.
+- **Self-hosting:** The default tenant supports one self-hosted organization.
+- **Transparency to the device user:** The device user can see the local managed-device status.
+- **License zone:** Server data and authorization code remain AGPL-3.0-only. Shared types stay permissive.
+
+## 8. Security and privacy
+
+The tenant context comes from authenticated membership or device identity.
+The server denies access when the context is missing or ambiguous.
+The permission matrix limits each operator action.
+The audit record contains the actor and action for accountability.
+Tenant isolation does not protect against a hostile server host administrator.
+The design must prevent a background job from mixing data from separate tenants.
+
+## 9. Testing
+
+Unit tests cover the role matrix, context selection, and invalid memberships.
+Router tests cover cross-tenant reads and mutations for each resource class.
+PostgreSQL tests cover tenant constraints, pool reuse, and database role permissions.
+Memory-store tests use the same isolation cases.
+Tests cover enrollment, device sync, webhooks, queues, exports, mesh, and audit data.
+Migration tests start with existing data and verify identities and access after migration.
+Restore tests verify the default tenant and audit verification after recovery.
+A bounded Fedora guest test confirms that an existing device can sync after migration.
+No test may claim full isolation until every tenant-owned path has coverage.
+
+## 10. Drawbacks
+
+The migration changes many tables and queries.
+The permission matrix and audit verification add operational work.
+An incorrect migration can prevent access to existing devices.
+
+## 11. Rationale and alternatives
+
+A shared server needs an explicit boundary for each tenant-owned resource.
+Separate servers give a stronger operational boundary but need more resources.
+Application checks alone do not give a database-enforced boundary.
+PostgreSQL row security can add a boundary when roles and connections are correct.
+
+## 12. Prior art
+
+The [OWASP multi-tenant security guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html) describes tenant context and isolation boundaries.
+The [PostgreSQL row security documentation](https://www.postgresql.org/docs/18/ddl-rowsecurity.html) describes policy and bypass behavior.
+These sources do not verify the Zorva implementation.
+
+## 13. Unresolved questions
+
+- Which resources are global and which belong to one tenant?
+- Can an administrator belong to more than one tenant?
+- Which exact actions does each requested role permit?
+- How does an administrator move a device between tenants?
+- Which database role and pool model enforce the tenant context?
+- Where does the audit integrity key reside, and how does a restore verify it?
+- How do enrollment codes, webhook destinations, and mesh addresses receive tenant scope?
+
+## 14. Future possibilities
+
+A subsequent proposal can examine delegated cross-tenant support access.
+That proposal needs its own consent, audit, and expiry rules.
+
+## 15. Implementation plan
+
+1. Classify all resources and operations by tenant scope.
+2. Define the role permission matrix and audit integrity model.
+3. Design and test the default-tenant migration and rollback.
+4. Add tenant context to authenticated administrator and device requests.
+5. Add tenant constraints to stores, queues, and background tasks.
+6. Add cross-tenant and role tests for each resource class.
+7. Update the console and self-hosted administrator guide.
+8. Validate migration and device sync before multi-tenant release.
