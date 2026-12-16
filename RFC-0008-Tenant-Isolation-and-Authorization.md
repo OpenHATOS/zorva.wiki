@@ -108,7 +108,9 @@ The OIDC flow must bind its state to the correct tenant context.
 [Commit 4f99e5d](https://github.com/OpenHATOS/zorva/commit/4f99e5d) binds the login state to a browser cookie.
 [Commit 75aad70](https://github.com/OpenHATOS/zorva/commit/75aad70) adds PKCE to the authorization code flow.
 The server stores the verifier with the single-use login state.
-A local browser test used a mock provider and an HTTPS server with a self-signed certificate.
+A local browser test at `75aad70` used a mock provider and an HTTPS server with a self-signed certificate.
+The mock provider checked the PKCE verifier before it returned an access token.
+The mock provider used HTTP on the local host.
 The test reached the console and received an Owner session from the in-memory store.
 The test did not use an external identity provider or prove tenant isolation.
 The server does not validate an ID token or associate accounts with an issuer and subject.
