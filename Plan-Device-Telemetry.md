@@ -88,6 +88,8 @@ Throwaway code. The result is facts and fixtures, not product code.
 
 **Issue:** [#28](https://github.com/OpenHATOS/zorva/issues/28)
 
+The shared telemetry types are in [commit aa04e6e](https://github.com/OpenHATOS/zorva/commit/aa04e6e).
+
 **Files:**
 - Create: `client/crates/zorva-core/src/telemetry.rs`
 - Modify: `client/crates/zorva-core/src/lib.rs` (`DeviceSpec`, `DeviceStatus`, module list), `server/console/types/mdm.ts`
