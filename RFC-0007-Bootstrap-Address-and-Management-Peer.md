@@ -195,6 +195,12 @@ The selection is not yet complete. An in-memory lock alone cannot give recovery 
 
 ### Recovery test boundaries
 
+[Commit af2eaae](https://github.com/OpenHATOS/zorva/commit/af2eaae) tests rejected enrollment codes against an isolated WireGuard interface.
+Invalid, expired, exhausted, and reused codes do not change the peer list in that test.
+An active code adds a peer in the same test.
+The test uses the in-memory store and calls the enrollment function directly.
+It does not test the public HTTP listener, PostgreSQL, or a VPS.
+
 Tests stop the server before and after the transaction commit and each host operation.
 Tests repeat the same request and also change the code, identity, key, and challenge.
 Tests run concurrent allocations in separate server processes and check database uniqueness.
