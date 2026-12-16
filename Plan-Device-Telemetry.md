@@ -175,6 +175,8 @@ The server client and status endpoint are in [commit fa43008](https://github.com
 
 **Issue:** [#31](https://github.com/OpenHATOS/zorva/issues/31)
 
+**Implementation:** [809cee8](https://github.com/OpenHATOS/zorva/commit/809cee8). Server tests, PostgreSQL tests, and the dependency check passed.
+
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/ingest.rs`
 - Modify: `server/Cargo.toml` (`opentelemetry-proto` with features `gen-tonic-messages`, `metrics`, `logs` and no gRPC server, `prost`, `flate2`), `server/deny.toml` only if necessary, `server/crates/zorva-server/src/lib.rs` (routes in the device mTLS router next to `/api/v1/sync`)

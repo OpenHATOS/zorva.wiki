@@ -370,6 +370,11 @@ Steps for each request:
    the problem type `telemetry-unavailable`.
 8. Return OTLP `Export*ServiceResponse` with HTTP 200.
 
+O2 normalizes attribute keys. The server removes reserved `zorva` keys
+from resource, scope, point, exemplar and log attributes. It then adds
+the trusted resource attributes. PostgreSQL stores the request window
+for all server instances. The in-memory store uses a bounded local window.
+
 ### 6.7 O2 client
 
 Configuration from the environment:
