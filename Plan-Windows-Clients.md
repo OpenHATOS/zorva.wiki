@@ -50,6 +50,8 @@ Reuse [check packs](RFC-0002-Check-Packs-Security-Baselines) and the existing de
 
 ### 2. Supply a Windows baseline in report mode
 
+[PR 72](https://github.com/OpenHATOS/zorva/pull/72) adds four checks to the standalone report pack. The local status view shows the result and next step for each check. A device without evidence has a score of zero. Issues #56 and #57 supply the native readers.
+
 Use stable check IDs and typed parameters. Use Windows APIs to avoid errors from translated command output.
 
 | Proposed check | Evidence | First action |
