@@ -14,3 +14,4 @@ Use the next free number.
 | [RFC-0006](RFC-0006-File-Integrity-and-RPM-Transactions) | File Integrity and RPM Transactions | draft | Define per-file evidence for package changes and preserve alerts when evidence is incomplete. |
 | [RFC-0007](RFC-0007-Bootstrap-Address-and-Management-Peer) | Bootstrap Address and Management Peer | draft | Keep one device address and preserve private management access across mesh changes. |
 | [RFC-0008](RFC-0008-Tenant-Isolation-and-Authorization) | Tenant Isolation and Authorization | draft | Define tenant scope, role permissions, migration, and audit requirements. |
+| [RFC-0009](RFC-0009-Process-Network-Attribution) | Process Network Attribution | draft | Define private, local process attribution and per-application egress policy. |
