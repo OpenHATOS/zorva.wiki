@@ -166,6 +166,9 @@ A PostgreSQL test rejects the audit record and checks that the role does not cha
 [Commit 7346f0e](https://github.com/OpenHATOS/zorva/commit/7346f0e) adds the success audit record to the Owner setup transaction.
 A PostgreSQL test rejects the audit record and checks the setup token, account, and key.
 The test then uses the same token to complete setup.
+[Commit 95c6111](https://github.com/OpenHATOS/zorva/commit/95c6111) records a sign-in key registration with its success audit record.
+A PostgreSQL test rejects the audit record and checks that the key is not added.
+The registration challenge is single-use. A retry needs a new challenge.
 This change does not make the audit records immutable or cover all administrator actions.
 The server does not yet isolate tenants or use the proposed role matrix.
 
