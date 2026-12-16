@@ -173,6 +173,9 @@ The registration challenge is single-use. A retry needs a new challenge.
 A PostgreSQL test rejects the audit record and checks that no session remains.
 The test does not cover account creation or passkey counter changes.
 To retry, start a new challenge or OIDC sign-in.
+[Commit 0509dde](https://github.com/OpenHATOS/zorva/commit/0509dde) commits a webhook retry with its success audit record.
+A PostgreSQL test rejects the audit record and checks that the delivery stays dead.
+The test then retries the same delivery and checks the audit record.
 This change does not make the audit records immutable or cover all administrator actions.
 The server does not yet isolate tenants or use the proposed role matrix.
 
