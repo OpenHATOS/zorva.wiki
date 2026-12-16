@@ -193,6 +193,8 @@ The shared telemetry types are in [commit aa04e6e](https://github.com/OpenHATOS/
 
 **Issue:** [#32](https://github.com/OpenHATOS/zorva/issues/32)
 
+The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/zorva/commit/e760939).
+
 **Files:**
 - Create: `client/crates/zorva-agent/src/telemetry/mod.rs`, `telemetry/metrics.rs`
 - Modify: `client/Cargo.toml` (`sysinfo`, `opentelemetry-proto`, `prost`), `client/crates/zorva-agent/Cargo.toml`
