@@ -99,9 +99,11 @@ Start the contract work with step 1. Complete step 2 before the fleet trial.
 
 ### 4. Add one reversible protection action
 
+[PR 80](https://github.com/OpenHATOS/zorva/pull/80) adds a separate, read-only review. The administrator checks the profile and risk. A managed computer also needs a signed approval from Windows Fleet. The approval expires within five minutes. Windows 11 Home and Pro tests confirmed the read-only probe. Recovery tests remain open.
+
 Start with an explicit request to enable a Windows Firewall profile. Keep the default in report mode. Keep Defender, encryption and update installation under separate review.
 
-- [ ] Check effective settings and [policy conflicts](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules). Block changes if ownership is unclear or another manager controls the profile.
+- [x] Check effective settings and [policy conflicts](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules). Block changes if ownership is unclear or another manager controls the profile.
 - [ ] Preview the exact change and the risk to remote access. Require administrator confirmation. Record the previous value and start a local rollback timer before the change.
 - [ ] Read the effective state again. For remote changes, require a fresh server acknowledgement. For local changes, require local confirmation.
 - [ ] On timeout, restore only the value that Zorva changed if it still matches the Zorva value. Preserve later external changes.
