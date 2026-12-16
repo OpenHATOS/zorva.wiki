@@ -243,6 +243,11 @@ An existing interface is not proof that the management peer is active.
 
 ### Existing deployments
 
+The server rejects a derived bootstrap address that equals the literal management IPv4 address.
+[Commit 104e1b8](https://github.com/OpenHATOS/zorva/commit/104e1b8) adds this check before peer setup.
+The server does not select a replacement address for that request.
+This check does not resolve DNS names or prevent collisions between devices.
+
 Existing `mesh_nodes` rows stay authoritative for their devices.
 The migration must not derive a new address for an existing node.
 The server checks for conflicts with configured management addresses and known bootstrap peers.
