@@ -162,6 +162,9 @@ The server moves an assignment to `active` only after it checks the host peer.
 [Commit e6b73ae](https://github.com/OpenHATOS/zorva/commit/e6b73ae) gives host peer commands a time limit and limits error output.
 The server signs the bootstrap before it starts the host command.
 The current server does not yet keep a durable assignment or fence concurrent host operations.
+The shared-token CSR path adds the peer before it stores the device and certificate.
+If the storage operation fails, that path does not remove the peer.
+The server cannot safely remove a peer without proof of ownership.
 A peer timeout gives an unknown result. It does not release the assignment.
 The worker reads the host peer after a timeout or start before it changes the peer again.
 
