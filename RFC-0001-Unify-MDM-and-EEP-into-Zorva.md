@@ -522,6 +522,12 @@ Those runs did not verify the later code on `main` at the time of that check.
 The [CI run for commit `3815286`](https://github.com/OpenHATOS/zorva/actions/runs/49673713848) later passed all jobs.
 That run includes the Rust client, Windows client and server checks.
 
+[Commit 17fb2c6](https://github.com/OpenHATOS/zorva/commit/17fb2c6) gives each PostgreSQL integration test an isolated schema.
+With a shared schema, seven tests failed after earlier tests left fixtures in the database.
+A local test on PostgreSQL 18 passed all 40 tests with the new procedure.
+The local test used a disposable container with one CPU and a 512 MiB memory limit.
+This result does not replace a hosted CI test or a Fedora VM test.
+
 The MDM designs now have Zorva drafts for [check packs](RFC-0002-Check-Packs-Security-Baselines) and [private access](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS).
 
 The Fedora test also uses `mdm protect isolate` and `mdm protect unisolate`.
