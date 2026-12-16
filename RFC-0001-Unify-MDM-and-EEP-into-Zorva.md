@@ -420,6 +420,10 @@ The first `zorva` package check stopped when host I/O pressure increased.
 After host pressure decreased, the `zorva`, `zorva-agent`, `zorva-server`, and `zorva-relay` package checks passed.
 The checks used source from commit `17fb2c6` with staged version and dependency changes.
 The `client` and `server` source did not change between that commit and `a2eedfc`.
+The `zorva-agent` and `zorva-server` package checks also passed with source from commit `2952b57`.
+Those checks used local patches that point to extracted staged dependency archives.
+The four dependency crate sources did not change between commits `17fb2c6` and `2952b57`.
+Cargo used the crates.io index for other dependencies. The checks did not upload a package.
 The dependency check does not prove that a complete release works.
 Publication stays disabled until the release procedure has that verification.
 
