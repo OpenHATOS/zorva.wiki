@@ -161,7 +161,7 @@ A role name alone does not give access to a resource in a different tenant.
 [Commit dc29694](https://github.com/OpenHATOS/zorva/commit/dc29694) prevents role changes that remove the last Owner.
 The role update checks that the requester is a current Owner.
 The memory and PostgreSQL tests include concurrent role changes.
-This guard does not implement tenant isolation or the proposed role matrix.
+The server does not yet isolate tenants or use the proposed role matrix.
 
 The following matrix is a draft for review.
 It does not change the current server permissions.
