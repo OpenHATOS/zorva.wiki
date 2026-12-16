@@ -174,6 +174,22 @@ The check used `cargo vet --locked` with default features disabled.
 These results are not an audit and do not give approval for a dependency.
 No candidate is part of the server at this time.
 
+A detached trial uses `openidconnect` 4.1.0 with default features disabled.
+The server dependency license check passed on 2026-12-16.
+The locked `cargo vet` check found 69 package versions without audit coverage.
+The advisory database from 2026-12-14 reported [RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html) for the trial's `rsa` dependency.
+The trial uses public keys for signature verification, but the advisory check still fails.
+The trial must pass the project dependency checks before it can merge.
+
+A disposable PostgreSQL 18 test applied server migrations 1 through 32.
+The test added an Owner, an Admin, a Viewer, and their sign-in keys.
+It then applied the trial migrations through version 38.
+The test preserved the account IDs, roles, keys, and key counters.
+It created no identity binding from an email address.
+The test ran in a transaction and rolled back the test schema.
+The PostgreSQL server stopped after the test.
+The trial remains outside `main` and does not provide tenant isolation.
+
 The `openidconnect` 4.0.1 ID token verifier needs more policy checks.
 Its default issue-time verifier accepts each issue time.
 It does not check the authorized party claim by default.
