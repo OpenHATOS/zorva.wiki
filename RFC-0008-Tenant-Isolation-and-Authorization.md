@@ -136,6 +136,8 @@ The current session record does not identify the sign-in method.
 A session alone cannot prove that its user used a sign-in key.
 The binding flow needs a new sign-in-key assertion for the initiating session.
 The assertion challenge must expire and must be usable only one time.
+The challenge must identify the binding request and cannot authorize a different request.
+The server must consume the challenge in one atomic operation.
 The server must reject an assertion from a different session or user.
 A new OIDC authorization flow returns the verified provider identity.
 The flow state is single-use, expires, and identifies the session that started it.
