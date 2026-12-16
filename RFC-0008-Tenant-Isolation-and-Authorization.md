@@ -121,6 +121,37 @@ It must also check the authorized party and the token issue time.
 The verifier must use the configured issuer and trusted provider keys.
 The account migration must not associate an existing account from an email claim alone.
 
+### Proposed OIDC account binding and migration
+
+This section is a proposal. The current server does not use these bindings.
+The server stores the issuer and subject from a verified ID token with an administrator user ID.
+The issuer and subject pair is unique across administrator users.
+The server compares the two values with the rules in the [OIDC Core specification](https://openid.net/specs/openid-connect-core-1_0.html).
+An email address is user data. It does not select an existing account.
+The user-info subject must equal the subject in the verified ID token.
+
+An existing user starts a binding from a session that used a sign-in key.
+The start request checks the session and CSRF token.
+A new OIDC authorization flow returns the verified provider identity.
+The flow state is single-use, expires, and identifies the session that started it.
+The user confirms the identity in the same session before the server saves the binding.
+The server rejects a binding if a different user owns the issuer and subject pair.
+The server records the binding and its audit event in one transaction.
+The server does not move a binding when the provider changes an email address.
+
+On upgrade, existing users and sign-in keys stay available.
+The migration does not make bindings from existing email addresses.
+An OIDC identity without a binding cannot access an existing account.
+Before new-user provisioning, the design must specify if an invitation is necessary for a new identity.
+The design must also specify binding removal, provider replacement, recovery, and administrator review.
+The Owner sign-in key remains a recovery path during the migration.
+
+Tests cover invalid signatures and claims, nonce and subject mismatches, and signing key changes.
+Tests also cover email collisions, concurrent bindings, a second binding, and a rejected audit write.
+Tests reject expired state and confirmation from a different session.
+Tests check the migration with existing Owner, Admin, and Viewer accounts.
+Tests do not use a verified email address as proof that an existing user owns an identity.
+
 A dependency check on 2026-12-15 found 65 unvetted packages with `openidconnect` 4.0.1.
 The check used `cargo vet --locked` with default features disabled.
 `jsonwebtoken` 9.3.1 added one unvetted package but has [CVE-2026-25537](https://nvd.nist.gov/vuln/detail/CVE-2026-25537).
