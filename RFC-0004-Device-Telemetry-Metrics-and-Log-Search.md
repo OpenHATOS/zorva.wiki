@@ -147,6 +147,11 @@ Last data: 40 seconds ago
 
 A value of 85 % or more for disk or memory shows a warning mark.
 
+The health view shows the last server receipt time. The swap tile shows a
+percentage when the latest chart interval has matching used and free samples.
+Otherwise, it shows the latest used swap in GiB. The console shows a separate
+message when it cannot read the telemetry store.
+
 ### 5.3 Administrator: log search
 
 The device page has a **Logs** section.

@@ -345,17 +345,19 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 
 **Issue:** [#37](https://github.com/OpenHATOS/zorva/issues/37)
 
+**Status:** Implemented in [ddea0dd](https://github.com/OpenHATOS/zorva/commit/ddea0dd).
+
 This is a different issue, because a reviewer can reject the charts and still accept the settings.
 
 **Files:**
 - Create: `server/console/components/Sparkline.vue`, `server/console/components/DeviceHealth.vue`
 - Modify: `server/console/pages/devices/[id].vue`, `server/console/composables/useMdmApi.ts`, `web/src/content/docs/admin/telemetry.md`
 
-- [ ] **Step 1:** Add `getTelemetrySummary(id)` and `getTelemetrySeries(id, metric, range)` to `useMdmApi.ts`.
-- [ ] **Step 2:** Build `Sparkline.vue` (props `points: [number, number][]`, `max?: number`, `unit: string`). Use plain SVG `polyline`, with a `<title>` for screen readers.
-- [ ] **Step 3:** Build `DeviceHealth.vue` with the tiles and charts in RFC-0004 section 5.2, the range buttons and the 85 % warning mark. Show "No data yet" when `last_data_at` is null.
-- [ ] **Step 4:** Verify: `npm run build`. Then run the server with a fake device, load the device page in a browser, and confirm that the tiles and charts show data.
-- [ ] **Step 5:** Commit: `Show device health in the console`.
+- [x] **Step 1:** Add `getTelemetrySummary(id)` and `getTelemetrySeries(id, metric, range)` to `useMdmApi.ts`.
+- [x] **Step 2:** Build `Sparkline.vue` with SVG and an accessible title.
+- [x] **Step 3:** Build `DeviceHealth.vue` with the tiles, charts, range buttons and warning marks. Show "No data yet" when `last_data_at` is null.
+- [x] **Step 4:** Build the console and documentation. Check the device page through a test server with a fake device and telemetry store.
+- [x] **Step 5:** Commit: `Show device health in the console`.
 
 ## Milestone: Telemetry 2: Log search
 
