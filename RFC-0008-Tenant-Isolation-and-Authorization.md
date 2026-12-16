@@ -82,6 +82,35 @@ The `admin_sessions` table refers to a user, not a tenant membership.
 Device certificates, event tables, queues, packs, and mesh tables need a scope review.
 The memory store also needs the same boundary as PostgreSQL.
 
+### Resource inventory
+
+This inventory uses the migrations through `0029_admin_auth_challenges.sql`.
+It is a review list, not a claim that the current tables enforce tenant scope.
+Each name below must have an approved scope before multi-tenant release.
+
+| Resource group | Tables | Scope decision for review |
+|---|---|---|
+| Device identity | `devices`, `device_certificates`, `device_certificate_usage`, `unenroll_tokens`, `enrollment_codes` | Bind each device and enrollment code to one tenant. |
+| Device records | `tamper_events`, `recovery_key_escrows`, `recovery_key_audit`, `check_results`, `check_result_changes`, `device_check_catalogs`, `host_isolation_events`, `device_commands`, `protection_events` | Follow the device tenant. Check each read and mutation. |
+| Administrators | `admin_users`, `admin_passkeys`, `admin_sessions`, `admin_bootstrap_tokens`, `admin_auth_challenges`, `admin_oidc_states`, `admin_audit_events` | Define global identity, membership, session tenant, bootstrap, and audit scope. |
+| Checks and fleet | `check_retention_settings`, `check_packs`, `device_assignments`, `device_groups`, `device_group_members`, `rollout_rings`, `check_exceptions` | Define tenant ownership and the rules for built-in packs. |
+| Audit and alerts | `audit_events`, `audit_sinks`, `alert_channels`, `alert_deliveries`, `alert_digest_queue`, `scheduled_alerts`, `webhook_outbox` | Bind each event, destination, queue item, and task to its tenant. |
+| Mesh | `mesh_nodes`, `mesh_certificates`, `private_resources`, `access_grants`, `dns_records` | Define tenant ownership and address, name, and key allocation. |
+
+A device foreign key alone does not prove the tenant of a second related resource.
+For example, `device_group_members` connects a group and a device.
+The database must reject a group and device from different tenants.
+The `webhook_outbox` refers to a device event and also needs a tenant-scoped destination.
+An `admin_auth_challenges` row can have no user ID.
+The design must establish its context before it can authorize a tenant session.
+The `admin_oidc_states` table has no user or tenant column in the current schema.
+The OIDC flow must bind its state to the correct tenant context.
+
+The memory store has separate maps for devices, authentication, checks, packs, fleet, alerts, and mesh.
+Each store operation must use the same tenant rules as PostgreSQL.
+The review must also cover generated OpenAPI, audit exports, and background workers.
+A new migration or resource must update this inventory before multi-tenant release.
+
 ### Proposed context and data model
 
 The server authenticates an administrator before it selects a tenant context.
