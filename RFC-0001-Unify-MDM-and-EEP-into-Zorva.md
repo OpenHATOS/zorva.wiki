@@ -425,13 +425,16 @@ Those checks used local patches that point to extracted staged dependency archiv
 The four dependency crate sources did not change between commits `17fb2c6` and `2952b57`.
 Cargo used the crates.io index for other dependencies. The checks did not upload a package.
 [Commit d5b0c25](https://github.com/OpenHATOS/zorva/commit/d5b0c25) adds a CI gate to the push release workflow.
-If an administrator enables publication, the gate waits for CI to pass on the same commit.
+For publishable packages, the gate waits for CI to pass on the same commit.
 The gate stops if `main` changes, CI fails, or the wait reaches 30 minutes.
 Local tests cover a pass, a failed test, timeout, API error, and a changed `main`.
 A local read of the GitHub API found the current CI test in the queue.
 An end-to-end test of the hosted gate and trusted publishing is necessary.
 The dependency check does not prove that a complete release works.
-Publication stays disabled until the release procedure has that verification.
+[Commit 87e040f](https://github.com/OpenHATOS/zorva/commit/87e040f) enables publication for the nine unified crates.
+The EEP compatibility crates stay private.
+All nine enabled crates have version `0.1.0`, which is on the registry.
+The hosted gate and trusted publisher have no end-to-end verification at this time.
 
 ### First Fedora release
 
