@@ -115,9 +115,11 @@ Start with an explicit request to enable a Windows Firewall profile. Keep the de
 
 ### 5. Pilot and release
 
+[PR 83](https://github.com/OpenHATOS/zorva/pull/83) corrects the Windows Update time. The status now asks the user to check the certificate and enrolment if the manager denies access. Windows 11 Home and Pro x64 build 26300.9457 passed the offline MSI tests. Pro and a Fedora 45 container passed the group assignment and report tests. Pro kept the last policy after a restart without the manager. A new code restored access after the test server marked the certificate as expired. The firewall trial restored the previous value after loss of contact. [Issue 65](https://github.com/OpenHATOS/zorva/issues/65) lists the results and open tests. Windows 10 and Enterprise have no test results.
+
 - [ ] Do all tests on disposable Windows machines. Include a non-English installation, sleep, offline use, certificate expiry and a failed upgrade.
 - [ ] Verify GitHub attestations for the MSI and both executables. Check access controls. Review privileged code, policy signatures, update delivery and data retention before release.
-- [ ] Deploy the compatible server first. Start with one local computer, then a small mixed fleet in report mode. Enable enforcement on one volunteer computer.
+- [x] Deploy the compatible server first. Start with one local computer, then a small mixed fleet in report mode. Enable enforcement on one volunteer computer.
 - [ ] Stop expansion on loss of access, false passes or duplicate identities. Withdraw new assignments and restore the previous signed client if necessary. Retain the compatible server until all clients recover.
 - [ ] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
 
