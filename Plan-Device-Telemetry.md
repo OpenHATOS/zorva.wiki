@@ -291,6 +291,8 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 
 **Issue:** [#35](https://github.com/OpenHATOS/zorva/issues/35)
 
+**Implementation:** [c47da24](https://github.com/OpenHATOS/zorva/commit/c47da24). Server tests, a PostgreSQL receipt-time test and a two-device O2 query probe passed.
+
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/query.rs`
 - Modify: `server/crates/zorva-server/src/lib.rs` (routes)

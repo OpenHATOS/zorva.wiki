@@ -430,6 +430,11 @@ Metric queries:
   zorva_device_id = '<uuid>' GROUP BY ts, <label columns> ORDER BY ts`.
 - The device ID is a parsed UUID. The server writes only the canonical
   UUID text into SQL.
+- The summary selects used memory and swap values and the root filesystem.
+- The server returns 503 for partial results or results above 10,000 rows.
+- O2 returns histogram timestamps as UTC strings without a zone. The server
+  converts them to Unix milliseconds.
+- A missing metric stream gives an empty result. Other store errors give 503.
 
 Log search request:
 
