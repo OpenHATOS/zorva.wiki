@@ -50,6 +50,8 @@ Reuse [check packs](RFC-0002-Check-Packs-Security-Baselines) and the existing de
 
 ### 2. Supply a Windows baseline in report mode
 
+[PR 74](https://github.com/OpenHATOS/zorva/pull/74) adds two read-only checks. The disk check reads the protection and conversion status of the system volume. It does not read recovery keys. The restart check reads Windows Update Agent data. A restart request fails the check even if no search date is available. A clear restart flag with no search date gives Unknown. See the [Home and Pro results](https://github.com/OpenHATOS/zorva/issues/57#issuecomment-7763166988).
+
 [PR 73](https://github.com/OpenHATOS/zorva/pull/73) adds read-only checks for firewall profiles and Defender. A development build ran on an offline Windows 11 Pro VM, build 26300.9457. Windows and Zorva reported three active firewall profiles and signatures 455 days old. The values did not change during the test. Passive antivirus mode still needs a device test.
 
 [PR 72](https://github.com/OpenHATOS/zorva/pull/72) adds four checks to the standalone report pack. The local status view shows the result and next step for each check. A device without evidence has a score of zero. Issues #56 and #57 supply the native readers.
