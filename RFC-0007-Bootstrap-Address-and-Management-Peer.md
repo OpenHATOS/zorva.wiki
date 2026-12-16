@@ -115,6 +115,10 @@ The capability gives the server broad control of the host network.
 An isolated test used a non-root process with this capability to add and remove a WireGuard peer.
 The test used isolated user and network namespaces.
 The test did not use the packaged systemd service or a VPS.
+[Commit dd04234](https://github.com/OpenHATOS/zorva/commit/dd04234) adds `wireguard-tools` to the server container image.
+A disposable Debian container installed the package and ran `wg --version`.
+That test did not build the complete image or change a host peer.
+The package is a GPL-2 executable. The server starts it as a different process.
 The agent update must precede the server update for bootstrap enrollment.
 This signature does not give a replay or lost-response recovery procedure.
 The server records a durable intent before it changes a host peer.
