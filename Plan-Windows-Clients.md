@@ -71,6 +71,8 @@ Use `NotApplicable` for a known exclusion and `Unknown` for an unknown check. Us
 
 ### 3. Connect the self-hosted server
 
+[PR 79](https://github.com/OpenHATOS/zorva/pull/79) adds Windows filters, baseline previews and support notices. The console shows server contact, policy evaluation and evidence times separately. It checks group settings before it shows a device as checks only.
+
 [PR 78](https://github.com/OpenHATOS/zorva/pull/78) saves a verified policy and its revision together. Each Windows queue belongs to one device and manager. It holds up to 96 reports for seven days within 512 KiB. The agent counts reports it discards without confirmation. The server records each report once. Late reports do not replace newer results. Channel settings can suppress repeat notifications.
 
 [PR 77](https://github.com/OpenHATOS/zorva/pull/77) adds device and group previews. The server excludes incompatible checks before it signs a policy. The agent checks compatibility again. Unassigned checks and their results stay on the computer. The server uses the Windows baseline to score reports.
@@ -84,14 +86,14 @@ Start the contract work with step 1. Complete step 2 before the fleet trial.
 - [x] Extend `DeviceStatus` in `zorva-core` with optional edition, build, revision, architecture, check capabilities and observation time. Separate report and enforcement capabilities.
 - [x] Add compatibility fixtures for old and new peers. Preserve signature verification for existing policy bytes. Omit absent fields.
 - [x] Use the existing enrolment code and mutual TLS flow. Bind each report to the authenticated device. Exercise renewal, revocation and re-enrolment.
-- [ ] Update `zorva-server` inventory, storage, pack resolution, commands, reports and OpenAPI. Use an additive migration. Keep old records readable.
+- [x] Update `zorva-server` inventory, storage, pack resolution, commands, reports and OpenAPI. Use an additive migration. Keep old records readable.
 - [x] Resolve assignments by platform, edition, build and capability before policy signature. Reject incompatible commands at the API and again on the client.
 - [x] Exclude RPM, Flatpak, Linux encryption and host isolation actions. Treat absent capabilities as report-only at most. Block writes on incompatible server versions.
 - [ ] Show the effective policy and its source. Keep local settings for unassigned controls. Preview conflicts before enrolment. Use signed assignments for managed controls.
 - [x] Save the last verified policy atomically. Reject invalid signatures and older revisions. Continue checks and approved enforcement offline.
 - [x] Bound the report queue by age and size. Show any data loss. Retry with backoff and deduplicate by device and report ID. Keep late reports in history.
-- [ ] Add Windows filters and a baseline template to `server/console`. Show affected and excluded devices before assignment. Show reasons, last contact, evidence age and next steps.
-- [ ] Apply existing administrator permissions and audit changes. Send only necessary facts and check results. Exclude personal files and raw event logs.
+- [x] Add Windows filters and a baseline template to `server/console`. Show affected and excluded devices before assignment. Show reasons, last contact, evidence age and next steps.
+- [x] Apply existing administrator permissions and audit changes. Send only necessary facts and check results. Exclude personal files and raw event logs.
 
 **Exit test.** Assign the pack to a group with Fedora and Windows computers. Disconnect Windows, restart it and change the server policy. Reconnect and replay the queue twice. Verify one copy of each result and the latest valid policy. Verify that stale reports cannot replace current results. Confirm that Fedora policy stays intact.
 
@@ -113,7 +115,7 @@ Start with an explicit request to enable a Windows Firewall profile. Keep the de
 - [ ] Verify GitHub attestations for the MSI and both executables. Check access controls. Review privileged code, policy signatures, update delivery and data retention before release.
 - [ ] Deploy the compatible server first. Start with one local computer, then a small mixed fleet in report mode. Enable enforcement on one volunteer computer.
 - [ ] Stop expansion on loss of access, false passes or duplicate identities. Withdraw new assignments and restore the previous signed client if necessary. Retain the compatible server until all clients recover.
-- [ ] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
+- [x] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
 
 **Release gate.** Publish results by edition and build. Require successful offline recovery, client downgrade and mixed-version tests before general release.
 
