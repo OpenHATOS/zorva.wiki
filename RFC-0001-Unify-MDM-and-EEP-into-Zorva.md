@@ -413,7 +413,12 @@ The `zorva-ipc` package did not build with its allowed `zorva-core` version `0.1
 The current source uses types that the published core crate does not have.
 [Commit a2eedfc](https://github.com/OpenHATOS/zorva/commit/a2eedfc) checks internal dependency versions in CI and before a release.
 The check rejects the staged `0.1.0` requirements and accepts the `0.1.1` requirements.
-It does not verify trusted publishing or a complete release.
+With aligned requirements, local package checks passed for `zorva-ipc`, `zorva-protect`, `zorva-mesh`, and `zorva-cli`.
+The checks used local source patches for the staged `0.1.1` dependencies.
+They did not check packages from the registry or trusted publishing.
+The `zorva` package check stopped when host I/O pressure increased.
+The `zorva-agent`, `zorva-server`, and `zorva-relay` package checks did not start.
+The dependency check does not prove that a complete release works.
 Publication stays disabled until the release procedure has that verification.
 
 ### First Fedora release
