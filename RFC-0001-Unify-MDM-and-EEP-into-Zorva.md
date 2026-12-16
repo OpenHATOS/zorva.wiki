@@ -435,6 +435,10 @@ The dependency check does not prove that a complete release works.
 The EEP compatibility crates stay private.
 All nine enabled crates have version `0.1.0`, which is on the registry.
 The hosted gate and trusted publisher have no end-to-end verification at this time.
+[Commit 3e0e705](https://github.com/OpenHATOS/zorva/commit/3e0e705) adds a token exchange to the manual release dry run.
+The authentication action requests and revokes a temporary crates.io token.
+The dry run does not upload a package.
+A token exchange does not prove that each crate has the correct publisher settings.
 
 ### First Fedora release
 
