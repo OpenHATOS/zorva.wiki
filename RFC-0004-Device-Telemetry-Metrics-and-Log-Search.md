@@ -585,11 +585,10 @@ that Zorva uses.
 
 ## 13. Unresolved questions
 
-- Does O2 accept OTLP/HTTP Protobuf at `/api/{org}/v1/metrics`? If not,
-  the server converts to the O2 JSON metric format. The spike in plan
-  task 1 answers this before other work starts.
-- Which stable O2 version does the deployment pin? The latest release is
-  `v1.3.0-rc1`.
+The [O2 v1.2.0 spike](Research-Device-Telemetry-and-OpenObserve#openobserve-v120-spike)
+confirmed OTLP Protobuf at `/api/{org}/v1/metrics`. The deployment selects
+the stable v1.2.0 image for its pin.
+
 - Must the console show logs to the `Viewer` role when the `Owner` turns
   on a setting? This RFC says no.
 - Must the agent send a small set of logs (priority `err` and higher)

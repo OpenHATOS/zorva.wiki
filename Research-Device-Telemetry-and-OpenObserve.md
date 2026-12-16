@@ -116,10 +116,37 @@ on 2026-12-11.
    O2 container next to `zorva-server`, on the same private network.
 4. **SQL search is the documented query path.** The Zorva server makes
    all metric and log queries with `/_search`. PromQL is not necessary.
-5. **The metric ingest path needs a test.** The implementation starts
-   with a spike that confirms `POST /api/{org}/v1/metrics`. If O2 does
-   not accept OTLP metrics, the server converts them to the JSON ingest
-   format.
+5. **The metric ingest path accepts OTLP.** The v1.2.0 spike confirmed
+   `POST /api/default/v1/metrics` with OTLP Protobuf. It returned HTTP 200
+   with an empty Protobuf body.
+
+### OpenObserve v1.2.0 spike
+
+On 2026-12-16, a local O2 v1.2.0 container received synthetic metrics and
+logs. The image was `public.ecr.aws/zinclabs/openobserve:v1.2.0`, with
+manifest digest `sha256:896361d533cac56ef346d940b1ddd6664e04d5f9606bd80b4a2e28069a33020e`.
+The [v1.2.0 release](https://github.com/openobserve/openobserve/releases/tag/v1.2.0)
+is the stable version selected for the deployment.
+
+The OTLP metrics endpoint returned HTTP 200. O2 made the stream
+`system_cpu_utilization`. The record had the columns `zorva_device_id`,
+`value`, `cpu`, `host_name` and `_timestamp`.
+
+The OTLP logs endpoint returned HTTP 200 with the `stream-name: device_logs`
+header. The log record had the columns `zorva_device_id`, `body`, `host_name`
+and `_timestamp`. The `_search` endpoint returned the test records.
+`histogram(_timestamp, '5 minutes')` and `match_all('searchable')` returned
+the expected test results.
+
+The container started with `ZO_COMPACT_DATA_RETENTION_DAYS=14`. The
+[v1.2.0 configuration source](https://github.com/openobserve/openobserve/blob/v1.2.0/src/config/src/config.rs)
+defines that variable. This test did not wait 14 days to check deletion.
+The root email needs a domain with a dot. The root password needs lowercase,
+uppercase, numeric and special characters.
+
+The [fixtures](https://github.com/OpenHATOS/zorva/tree/main/server/crates/zorva-server/tests/fixtures/o2)
+contain synthetic data. The ingest fixture is an HTTP response envelope,
+not a JSON response body from O2.
 
 ## 5. Transport: WireGuard or the management connection
 

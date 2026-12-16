@@ -70,6 +70,9 @@ These conditions are not in the main path of any task, but they are the most lik
 
 **Issue:** [#27](https://github.com/OpenHATOS/zorva/issues/27)
 
+The spike results are in [commit eaede59](https://github.com/OpenHATOS/zorva/commit/eaede59)
+and the [research page](Research-Device-Telemetry-and-OpenObserve#openobserve-v120-spike).
+
 Throwaway code. The result is facts and fixtures, not product code.
 
 **Files:**
