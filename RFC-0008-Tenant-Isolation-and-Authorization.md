@@ -112,6 +112,8 @@ A local browser test at `75aad70` used a mock provider and an HTTPS server with 
 The mock provider checked the PKCE verifier before it returned an access token.
 The mock provider used HTTP on the local host.
 The test reached the console and received an Owner session from the in-memory store.
+[Commit e9bc2b4](https://github.com/OpenHATOS/zorva/commit/e9bc2b4) requires Owner setup before an OIDC sign-in.
+A new OIDC account starts with the Viewer role.
 The test did not use an external identity provider or prove tenant isolation.
 The server does not validate an ID token or associate accounts with an issuer and subject.
 A verifier must check the signature, issuer, audience, expiry, nonce, and user-info subject.
