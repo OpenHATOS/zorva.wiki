@@ -83,6 +83,10 @@ The RPM plugin interface has transaction and file hooks.
 The upstream interface documentation says that hook semantics can change.
 The design must identify the target RPM version and callback behavior.
 The design must identify the paths and file actions that the callbacks identify.
+RPM 6.1 can skip the prepare hook for hard-linked files.
+It can call that hook one time for a hard-link set.
+The file post hook follows each file pre hook.
+A post hook alone does not prove that the transaction succeeded.
 The plugin does not write directly to the FIM baseline.
 The plugin sends bounded records to a local evidence store.
 The producer uses a non-blocking local channel.
@@ -183,7 +187,7 @@ Without complete evidence, the monitor keeps the alert.
 
 ## 12. Prior art
 
-The [RPM plugin interface](https://rpm.org/docs/latest/manual/plugins.html) describes transaction and file hooks.
+The [RPM plugin interface](https://rpm.org/docs/6.1.x/manual/plugins.html) describes transaction and file hooks.
 The [RPM 6.1 plugin header](https://github.com/rpm-software-management/rpm/blob/rpm-6.1.0-release/include/rpm/rpmplugin.h) defines callback arguments and results.
 The [RPM plugin manual](https://rpm.org/docs/6.0.x/man/rpm-plugins.8) describes the `--noplugins` option.
 The [RPM 6.1 plugin loader](https://github.com/rpm-software-management/rpm/blob/rpm-6.1.0-release/lib/rpmplugins.cc) reports load errors.
