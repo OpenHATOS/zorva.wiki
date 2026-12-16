@@ -252,7 +252,10 @@ The server does not select a replacement address for that request.
 This check does not resolve DNS names or prevent collisions between devices.
 The server also rejects a bootstrap address that a registered mesh node uses.
 [Commit fe273ea](https://github.com/OpenHATOS/zorva/commit/fe273ea) adds that check.
-The check and peer setup are not atomic.
+The server also rejects a public key that a registered mesh node uses.
+[Commit 335b50e](https://github.com/OpenHATOS/zorva/commit/335b50e) adds that check.
+The checks do not include unknown host peers.
+The checks and peer setup are not atomic.
 Concurrent registration can cause a conflict.
 
 Existing `mesh_nodes` rows stay authoritative for their devices.
