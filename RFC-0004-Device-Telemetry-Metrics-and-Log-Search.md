@@ -161,6 +161,10 @@ the audit log.
 
 ### 5.4 Device user
 
+The current Linux CLI shows the policy, collector state, queue size and local
+metrics. The display details below describe the target. Log collection and the
+desktop GUI are not yet complete.
+
 ```
 $ zorva telemetry
 Telemetry: on (set by your organization's policy)
@@ -327,6 +331,11 @@ runs as root, so no group change is necessary. The SELinux module for the
 agent (issue #20) must permit `journalctl` to read the journal files.
 
 ### 6.5 Spool and exporter
+
+The Linux metrics runtime is available. Journal collection is not yet
+available. Each metrics sample is a batch. The queue uses a durable manifest
+and atomic file writes. It retains the queue when the certificate is not
+available. It records partial acceptance counts from the server.
 
 - Folder: `<state dir>/telemetry/spool/` (`/var/lib/zorva/telemetry/spool/`
   on Fedora).

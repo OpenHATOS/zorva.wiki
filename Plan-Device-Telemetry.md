@@ -233,6 +233,8 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 
 **Issue:** [#33](https://github.com/OpenHATOS/zorva/issues/33)
 
+**Implementation:** [e298436](https://github.com/OpenHATOS/zorva/commit/e298436). Linux metrics use a durable queue and an mTLS exporter. Agent tests and the Linux dependency check passed.
+
 **Files:**
 - Create: `client/crates/zorva-agent/src/telemetry/spool.rs`, `telemetry/exporter.rs`
 - Modify: `client/crates/zorva-agent/src/telemetry/mod.rs`, `client/crates/zorva-agent/src/lib.rs` (start `TelemetryRuntime` after policy apply, add `DeviceStatus.telemetry` in `build_sync_payload`, delete the spool on unenroll)
@@ -263,6 +265,8 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 ### Task 8: Device user transparency in the CLI
 
 **Issue:** [#34](https://github.com/OpenHATOS/zorva/issues/34)
+
+**Progress:** [e298436](https://github.com/OpenHATOS/zorva/commit/e298436) adds CLI status, local metrics and the user page. The issue remains open for the remaining display details.
 
 **Files:**
 - Modify: `client/crates/zorva-ipc` (requests `TelemetryStatus`, `TelemetryMetrics`), `client/crates/zorva-agent/src/lib.rs` (IPC handlers), `client/crates/zorva-cli/src/lib.rs`
