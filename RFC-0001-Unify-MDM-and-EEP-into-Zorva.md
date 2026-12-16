@@ -405,6 +405,17 @@ The EEP compatibility crates stay private.
 The contribution guide gives the order for the first publish.
 Each crate needs a manual first publish before trusted publishing can start.
 
+All nine crates have version `0.1.0` on crates.io.
+A local Release-plz dry run with publication enabled found those versions on the registry.
+A staged `0.1.1` dry run did not upload a package or verify a build.
+In that staged checkout, `cargo package` verified `zorva-core` version `0.1.1`.
+The `zorva-ipc` package did not build with its allowed `zorva-core` version `0.1.0`.
+The current source uses types that the published core crate does not have.
+[Commit a2eedfc](https://github.com/OpenHATOS/zorva/commit/a2eedfc) checks internal dependency versions in CI and before a release.
+The check rejects the staged `0.1.0` requirements and accepts the `0.1.1` requirements.
+It does not verify trusted publishing or a complete release.
+Publication stays disabled until the release procedure has that verification.
+
 ### First Fedora release
 
 [Zorva 0.1.0](https://github.com/OpenHATOS/zorva/releases/tag/v0.1.0) contains the Fedora 45 x86-64 agent and server RPMs.
