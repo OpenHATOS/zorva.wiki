@@ -561,6 +561,7 @@ That run includes the Rust client, Windows client and server checks.
 With a shared schema, seven tests failed after earlier tests left fixtures in the database.
 A local test on PostgreSQL 18 passed all 40 tests with the new procedure.
 The local test used a disposable container with one CPU and a 512 MiB memory limit.
+A repeat on commit `3e0e705` passed all 40 isolated PostgreSQL tests.
 This result does not replace a hosted CI test or a Fedora VM test.
 At the same commit, the local server library tests passed 142 tests and skipped 45 ignored tests.
 The local protection library tests passed 121 tests and skipped one ignored test.
