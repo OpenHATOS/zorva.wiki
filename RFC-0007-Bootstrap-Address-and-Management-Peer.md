@@ -247,6 +247,10 @@ The server rejects a derived bootstrap address that equals the literal managemen
 [Commit 104e1b8](https://github.com/OpenHATOS/zorva/commit/104e1b8) adds this check before peer setup.
 The server does not select a replacement address for that request.
 This check does not resolve DNS names or prevent collisions between devices.
+The server also rejects a bootstrap address that a registered mesh node uses.
+[Commit fe273ea](https://github.com/OpenHATOS/zorva/commit/fe273ea) adds that check.
+The check and peer setup are not atomic.
+Concurrent registration can cause a conflict.
 
 Existing `mesh_nodes` rows stay authoritative for their devices.
 The migration must not derive a new address for an existing node.
