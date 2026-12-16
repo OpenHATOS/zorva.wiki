@@ -33,14 +33,16 @@ Reuse [check packs](RFC-0002-Check-Packs-Security-Baselines) and the existing de
 
 ### 1. Make the client work offline
 
-- [ ] Add a native Windows CI job for the core, IPC, agent and CLI crates. Keep Linux jobs.
+- [x] Add a native Windows CI job for the core, IPC, agent and CLI crates. Keep Linux jobs.
 - [ ] Separate platform code for facts, storage, service control, IPC and check providers. Select dependencies by target in Cargo.
 - [ ] Replace Fedora defaults with the actual host name and platform. Exclude Linux commands and file paths from Windows builds.
-- [ ] Register the agent with the Service Control Manager. Use a service identity with the minimum rights for each operation.
+- [x] Register the agent with the Service Control Manager. Use a service identity with the minimum rights for each operation.
 - [ ] Put binaries in Program Files. Restrict changes to policy, state and report files in ProgramData to the service and authorized administrators.
-- [ ] Protect device keys with Windows key storage. Use a local named pipe with access checks for each request.
-- [ ] Give each user a status view at sign-in and a CLI command. Show management status, manager, policy source, settings, results and data that leave the computer.
+- [x] Protect device keys with Windows key storage. Use a local named pipe with access checks for each request.
+- [x] Give each user a status view at sign-in and a CLI command. Show management status, manager, policy source, settings, results and data that leave the computer.
 - [ ] Supply a signed MSI with install, repair, upgrade and removal actions. Preserve identity and policy on upgrade. Explain data removal before uninstall.
+
+[PR 70](https://github.com/OpenHATOS/zorva/pull/70) adds the read-only local pipe `\\.\pipe\ZorvaAgentStatus`. The service rejects remote clients. The pipe accepts no commands. The sign-in view and `zorva-cli status` show the same data. The service omits private values. Windows CI tests access for an administrator and a standard user.
 
 **Exit test.** Install without a network. Apply a local policy file. Restart the computer. Verify that a standard user can read status and cannot change policy. Verify that the service checks policy before logon.
 
