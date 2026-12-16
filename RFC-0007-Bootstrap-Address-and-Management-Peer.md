@@ -118,6 +118,9 @@ The test did not use the packaged systemd service or a VPS.
 [Commit dd04234](https://github.com/OpenHATOS/zorva/commit/dd04234) adds `wireguard-tools` to the server container image.
 A disposable Debian container installed the package and ran `wg --version`.
 That test did not build the complete image or change a host peer.
+An isolated rootless Debian container also added a peer to its own WireGuard interface.
+The test used UID `65532` and an ambient `CAP_NET_ADMIN` capability.
+It did not test the complete server image, host network access, or a VPS.
 The package is a GPL-2 executable. The server starts it as a different process.
 The agent update must precede the server update for bootstrap enrollment.
 This signature does not give a replay or lost-response recovery procedure.
