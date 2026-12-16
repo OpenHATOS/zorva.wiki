@@ -142,6 +142,14 @@ The server must reject an assertion from a different session or user.
 A new OIDC authorization flow returns the verified provider identity.
 The flow state is single-use, expires, and identifies the session that started it.
 The user confirms the identity in the same session before the server saves the binding.
+The administrator session cookie uses `SameSite=Strict`.
+A browser does not send this cookie on a cross-site provider callback.
+The callback must use the single-use state to find the pending link request.
+The callback must not save the binding or issue a new session.
+The next same-origin request must check the initial session, CSRF token, and sign-in-key assertion.
+A browser test must check this flow with a provider on a different site.
+
+[MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) describes the cookie behavior.
 The server rejects a binding if a different user owns the issuer and subject pair.
 The server records the binding and its audit event in one transaction.
 The server does not move a binding when the provider changes an email address.
