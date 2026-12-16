@@ -410,7 +410,7 @@ A local Release-plz dry run with publication enabled found those versions on the
 A staged `0.1.1` dry run did not upload a package or verify a build.
 In that staged checkout, `cargo package` verified `zorva-core` version `0.1.1`.
 The `zorva-ipc` package did not build with its allowed `zorva-core` version `0.1.0`.
-The current source uses types that the published core crate does not have.
+The source at that time used types not in the published `0.1.0` core crate.
 [Commit a2eedfc](https://github.com/OpenHATOS/zorva/commit/a2eedfc) checks internal dependency versions in CI and before a release.
 The check rejects the staged `0.1.0` requirements and accepts the `0.1.1` requirements.
 With aligned requirements, local package checks passed for `zorva-ipc`, `zorva-protect`, `zorva-mesh`, and `zorva-cli`.
@@ -429,16 +429,24 @@ For publishable packages, the gate waits for CI to pass on the same commit.
 The gate stops if `main` changes, CI fails, or the wait reaches 30 minutes.
 Local tests cover a pass, a failed test, timeout, API error, and a changed `main`.
 A local read of the GitHub API found the current CI test in the queue.
-An end-to-end test of the hosted gate and trusted publishing is necessary.
+At that time, an end-to-end test of the hosted gate and trusted publishing was necessary.
 The dependency check does not prove that a complete release works.
 [Commit 87e040f](https://github.com/OpenHATOS/zorva/commit/87e040f) enables publication for the nine unified crates.
 The EEP compatibility crates stay private.
 All nine enabled crates have version `0.1.0`, which is on the registry.
-The hosted gate and trusted publisher have no end-to-end verification at this time.
+At that time, the hosted gate and trusted publisher had no end-to-end verification.
 [Commit 3e0e705](https://github.com/OpenHATOS/zorva/commit/3e0e705) adds a token exchange to the manual release dry run.
 The authentication action requests and revokes a temporary crates.io token.
 The dry run does not upload a package.
 A token exchange does not prove that each crate has the correct publisher settings.
+
+On 2026-12-16, [CI](https://github.com/OpenHATOS/zorva/actions/runs/49738190334) passed for commit `ac8465e`.
+The [release workflow](https://github.com/OpenHATOS/zorva/actions/runs/49738190296) passed its CI gate for that commit.
+The workflow obtained temporary trusted-publishing tokens and published all nine crates at `0.2.0`.
+It revoked the tokens after publication.
+All nine downloads matched the registry checksums and were not yanked.
+Each crate has a GitHub release with notes and a tag that identifies `ac8465e`.
+These checks do not cover all targets or optional features.
 
 ### First Fedora release
 
