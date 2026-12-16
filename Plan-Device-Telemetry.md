@@ -266,7 +266,7 @@ The host metrics collector is in [commit e760939](https://github.com/OpenHATOS/z
 
 **Issue:** [#34](https://github.com/OpenHATOS/zorva/issues/34)
 
-**Progress:** [e298436](https://github.com/OpenHATOS/zorva/commit/e298436) adds CLI status, local metrics and the user page. The issue remains open for the remaining display details.
+**Implementation:** [e298436](https://github.com/OpenHATOS/zorva/commit/e298436) and [17a75b9](https://github.com/OpenHATOS/zorva/commit/17a75b9) add CLI status, local metrics and the user page. The standalone command was tested without a management server.
 
 **Files:**
 - Modify: `client/crates/zorva-ipc` (requests `TelemetryStatus`, `TelemetryMetrics`), `client/crates/zorva-agent/src/lib.rs` (IPC handlers), `client/crates/zorva-cli/src/lib.rs`

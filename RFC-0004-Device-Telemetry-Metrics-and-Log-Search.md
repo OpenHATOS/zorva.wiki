@@ -161,8 +161,8 @@ the audit log.
 
 ### 5.4 Device user
 
-The current Linux CLI shows the policy, collector state, queue size and local
-metrics. The display details below describe the target. Log collection and the
+The Linux CLI shows the policy, collector state, queue size, queue limit and
+local metrics. It also shows the last upload time. Log collection and the
 desktop GUI are not yet complete.
 
 ```
