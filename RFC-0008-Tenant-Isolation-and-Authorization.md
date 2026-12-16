@@ -163,6 +163,9 @@ The role update checks that the requester is a current Owner.
 The memory and PostgreSQL tests include concurrent role changes.
 [Commit b28f88a](https://github.com/OpenHATOS/zorva/commit/b28f88a) commits a role change and its success audit record together.
 A PostgreSQL test rejects the audit record and checks that the role does not change.
+[Commit 7346f0e](https://github.com/OpenHATOS/zorva/commit/7346f0e) adds the success audit record to the Owner setup transaction.
+A PostgreSQL test rejects the audit record and checks the setup token, account, and key.
+The test then uses the same token to complete setup.
 This change does not make the audit records immutable or cover all administrator actions.
 The server does not yet isolate tenants or use the proposed role matrix.
 
