@@ -169,6 +169,10 @@ The test then uses the same token to complete setup.
 [Commit 95c6111](https://github.com/OpenHATOS/zorva/commit/95c6111) records a sign-in key registration with its success audit record.
 A PostgreSQL test rejects the audit record and checks that the key is not added.
 The registration challenge is single-use. A retry needs a new challenge.
+[Commit 105f3f5](https://github.com/OpenHATOS/zorva/commit/105f3f5) commits each passkey or OIDC session with its success audit record.
+A PostgreSQL test rejects the audit record and checks that no session remains.
+The test does not cover account creation or passkey counter changes.
+To retry, start a new challenge or OIDC sign-in.
 This change does not make the audit records immutable or cover all administrator actions.
 The server does not yet isolate tenants or use the proposed role matrix.
 
