@@ -159,6 +159,13 @@ The check used `cargo vet --locked` with default features disabled.
 These results are not an audit and do not give approval for a dependency.
 No candidate is part of the server at this time.
 
+The `openidconnect` 4.0.1 ID token verifier needs more policy checks.
+Its default issue-time verifier accepts each issue time.
+It does not check the authorized party claim by default.
+The application must configure an issue-time limit and check the authorized party.
+The [verifier source](https://docs.rs/crate/openidconnect/4.0.1/source/src/verification/mod.rs) documents these defaults.
+These observations do not give approval for the dependency or show that the verifier is complete.
+
 The memory store has separate maps for devices, authentication, checks, packs, fleet, alerts, and mesh.
 Each store operation must use the same tenant rules as PostgreSQL.
 The review must also cover generated OpenAPI, audit exports, and background workers.
