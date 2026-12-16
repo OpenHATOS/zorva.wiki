@@ -190,6 +190,17 @@ The test ran in a transaction and rolled back the test schema.
 The PostgreSQL server stopped after the test.
 The trial remains outside `main` and does not provide tenant isolation.
 
+A browser test used the trial server and a synthetic OIDC provider.
+The server and provider used different loopback IP addresses.
+The browser opened a page on the provider site before the callback.
+The callback did not contain the strict administrator session cookie.
+The original session showed the pending provider identity.
+The browser sign-in key confirmed the link.
+A later OIDC sign-in returned the linked Owner account.
+The test used an in-memory store and HTTP on loopback.
+It did not test a public provider, HTTPS deployment, or PostgreSQL browser flow.
+The test services stopped after the test.
+
 The `openidconnect` 4.0.1 ID token verifier needs more policy checks.
 Its default issue-time verifier accepts each issue time.
 It does not check the authorized party claim by default.
