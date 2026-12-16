@@ -37,12 +37,14 @@ Reuse [check packs](RFC-0002-Check-Packs-Security-Baselines) and the existing de
 - [ ] Separate platform code for facts, storage, service control, IPC and check providers. Select dependencies by target in Cargo.
 - [ ] Replace Fedora defaults with the actual host name and platform. Exclude Linux commands and file paths from Windows builds.
 - [x] Register the agent with the Service Control Manager. Use a service identity with the minimum rights for each operation.
-- [ ] Put binaries in Program Files. Restrict changes to policy, state and report files in ProgramData to the service and authorized administrators.
+- [x] Put binaries in Program Files. Restrict changes to policy, state and report files in ProgramData to the service and authorized administrators.
 - [x] Protect device keys with Windows key storage. Use a local named pipe with access checks for each request.
 - [x] Give each user a status view at sign-in and a CLI command. Show management status, manager, policy source, settings, results and data that leave the computer.
-- [ ] Supply a signed MSI with install, repair, upgrade and removal actions. Preserve identity and policy on upgrade. Explain data removal before uninstall.
+- [x] Add a release workflow for a signed MSI with install, repair, upgrade and removal actions. Preserve identity and policy on upgrade. Explain data removal before uninstall.
 
 [PR 70](https://github.com/OpenHATOS/zorva/pull/70) adds the read-only local pipe `\\.\pipe\ZorvaAgentStatus`. The service rejects remote clients. The pipe accepts no commands. The sign-in view and `zorva-cli status` show the same data. The service omits private values. Windows CI tests access for an administrator and a standard user.
+
+[PR 71](https://github.com/OpenHATOS/zorva/pull/71) adds the MSI and the release workflow. Windows CI tests repair, upgrade, rollback, downgrade rejection and removal. The workflow uses GitHub keyless attestations. Windows does not show a trusted publisher. The release test still needs a signed build.
 
 **Exit test.** Install without a network. Apply a local policy file. Restart the computer. Verify that a standard user can read status and cannot change policy. Verify that the service checks policy before logon.
 
@@ -94,7 +96,7 @@ Start with an explicit request to enable a Windows Firewall profile. Keep the de
 ### 5. Pilot and release
 
 - [ ] Do all tests on disposable Windows machines. Include a non-English installation, sleep, offline use, certificate expiry and a failed upgrade.
-- [ ] Check installer signatures and access controls. Review privileged code, policy signatures, update delivery and data retention before release.
+- [ ] Verify GitHub attestations for the MSI and both executables. Check access controls. Review privileged code, policy signatures, update delivery and data retention before release.
 - [ ] Deploy the compatible server first. Start with one local computer, then a small mixed fleet in report mode. Enable enforcement on one volunteer computer.
 - [ ] Stop expansion on loss of access, false passes or duplicate identities. Withdraw new assignments and restore the previous signed client if necessary. Retain the compatible server until all clients recover.
 - [ ] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
