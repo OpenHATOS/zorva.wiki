@@ -31,7 +31,9 @@ An earlier IPv4 conversion mapped slots 255 and 256 to the same address.
 The mesh registration path keeps the stored address of an existing node.
 [Commit 7084018](https://github.com/OpenHATOS/zorva/commit/7084018) reserves a literal private management IP for mesh registration.
 An existing node with that address gives a conflict error and keeps its address.
-The reservation does not cover DNS names or bootstrap allocation.
+[Commit 6b3ca04](https://github.com/OpenHATOS/zorva/commit/6b3ca04) adds explicit management IP reservations for DNS names.
+The bootstrap and mesh paths check those configured addresses.
+The server does not resolve the DNS name or find unlisted addresses.
 The mesh registration path selects an address from a different set of mesh nodes.
 It can select a different address for the same device.
 The mesh apply path can replace the peer that gives access to the management server.
@@ -256,6 +258,12 @@ The server rejects a derived bootstrap address that equals the literal managemen
 [Commit 104e1b8](https://github.com/OpenHATOS/zorva/commit/104e1b8) adds this check before peer setup.
 The server does not select a replacement address for that request.
 This check does not resolve DNS names or prevent collisions between devices.
+[Commit 6b3ca04](https://github.com/OpenHATOS/zorva/commit/6b3ca04) accepts a list of management IPv4 and IPv6 addresses.
+The server rejects a bootstrap conflict and excludes the list during mesh allocation.
+Memory and PostgreSQL tests cover mesh reservation and an existing node conflict.
+A bootstrap test covers an explicit IPv4 reservation for a DNS origin.
+An administrator must keep the list current when DNS changes.
+The server does not check unknown host peers or make bootstrap allocation atomic.
 The server also rejects a bootstrap address that a registered mesh node uses.
 [Commit fe273ea](https://github.com/OpenHATOS/zorva/commit/fe273ea) adds that check.
 The server also rejects a public key that a registered mesh node uses.
@@ -330,7 +338,7 @@ It does not reserve the bootstrap assignment.
 - How does an operator migrate a legacy bootstrap peer with no assignment record?
 - How will the signed map represent management addresses and key rotation?
 - How can the agent test a replacement peer before it changes the active interface?
-- Which management addresses must the administrator reserve when DNS has more than one answer?
+- How can the server find a missing or changed management DNS address without an incorrect reservation?
 
 ## 14. Future possibilities
 
