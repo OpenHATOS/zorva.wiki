@@ -117,6 +117,56 @@ It verifies the live daemon state after each change and after a restart.
 It reports a conflict if an external change invalidates that state.
 The recovery command restores only state that still matches the recorded Zorva state.
 
+### Proposed ownership and recovery protocol
+
+This section is a draft. The agent does not use this protocol at this time.
+The first version does not change an existing USBGuard configuration.
+If USBGuard has an existing owner or the agent cannot prove ownership, the agent stops the change.
+The agent does not stop, disable, or edit that USBGuard instance.
+
+A local administrator starts an ownership request from the CLI or GUI.
+The request identifies the selected policy, current devices, and recovery method.
+The agent requires a local recovery path that does not use the affected devices.
+The design does not specify how the agent can check that path.
+The agent keeps enforcement off until that verification has a test.
+
+The agent records the approved policy and a digest of the device snapshot.
+The agent checks the policy and device snapshot again before a change.
+If one digest differs, the agent cancels the request and requires a new preview.
+The digest is not an authorization credential.
+The local IPC service checks administrator permission for each request.
+
+The agent records an intent in a root-owned journal before it changes an owned resource.
+The intent identifies the resource, prior state, target state, and operation generation.
+The agent writes and synchronizes the journal before the resource change.
+The agent uses an exclusive local lock for each Zorva ownership operation.
+The lock does not prevent a different service or administrator from a USBGuard change.
+Checks alone cannot prevent a change between a check and a write.
+The design needs an atomic or fenced update before it can claim ownership safety.
+
+The agent checks the live state before and after each change.
+If the live state does not match the journal, the agent stops and reports a conflict.
+A file name or a rule does not give proof of ownership.
+The agent records a verified result only after it checks the live daemon and device state.
+The device outcome and the policy decision are different.
+
+After a start, the agent reads the journal before it accepts a new ownership request.
+For an operation that did not complete, the agent checks each resource against the two journal states.
+If a resource matches the target state, the agent can continue verification.
+If a resource matches the prior state, the agent can report that the operation did not complete.
+If a resource does not match the two states, the agent reports a conflict and does not replace it.
+
+The recovery procedure applies only to a resource that matches the recorded Zorva state.
+If the resource differs, the recovery procedure stops and identifies the conflict.
+The recovery procedure does not remove a rule from a different owner.
+A correct recovery requires a live-state check and a durable journal update.
+The design must specify file identity, daemon identity, and power-loss behavior before enforcement starts.
+
+The first version must have tests for a stale preview, concurrent requests, and external changes.
+The tests must also cover failure before and after each journal and resource operation.
+A test must check the recovery path when a keyboard is not available.
+A VM test must check device access after the policy change.
+
 ### Read-only storage
 
 USBGuard has `allow`, `block`, and `reject` targets.
