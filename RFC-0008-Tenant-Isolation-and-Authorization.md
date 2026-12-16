@@ -105,6 +105,11 @@ An `admin_auth_challenges` row can have no user ID.
 The design must establish its context before it can authorize a tenant session.
 The `admin_oidc_states` table has no user or tenant column in the current schema.
 The OIDC flow must bind its state to the correct tenant context.
+[Commit 4f99e5d](https://github.com/OpenHATOS/zorva/commit/4f99e5d) binds the login state to a browser cookie.
+A local browser test used a mock provider and an HTTPS server with a self-signed certificate.
+The test reached the console and received an Owner session from the in-memory store.
+The test did not use an external identity provider or prove tenant isolation.
+The server does not validate an ID token or associate accounts with an issuer and subject.
 
 The memory store has separate maps for devices, authentication, checks, packs, fleet, alerts, and mesh.
 Each store operation must use the same tenant rules as PostgreSQL.
