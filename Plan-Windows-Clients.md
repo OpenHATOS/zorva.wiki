@@ -115,7 +115,7 @@ Start with an explicit request to enable a Windows Firewall profile. Keep the de
 - [ ] Verify GitHub attestations for the MSI and both executables. Check access controls. Review privileged code, policy signatures, update delivery and data retention before release.
 - [ ] Deploy the compatible server first. Start with one local computer, then a small mixed fleet in report mode. Enable enforcement on one volunteer computer.
 - [ ] Stop expansion on loss of access, false passes or duplicate identities. Withdraw new assignments and restore the previous signed client if necessary. Retain the compatible server until all clients recover.
-- [x] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
+- [ ] Update `web/` with each visible feature. Include support limits, MSI instructions, local use, enrolment, data collection, recovery, removal and a sample fleet report.
 
 **Release gate.** Publish results by edition and build. Require successful offline recovery, client downgrade and mixed-version tests before general release.
 
