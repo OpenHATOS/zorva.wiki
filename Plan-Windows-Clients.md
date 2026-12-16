@@ -99,15 +99,17 @@ Start the contract work with step 1. Complete step 2 before the fleet trial.
 
 ### 4. Add one reversible protection action
 
+[PR 81](https://github.com/OpenHATOS/zorva/pull/81) adds an optional trial for one firewall profile. An administrator confirms the change on the computer. A managed device also needs a signed approval and a new policy from its manager. Windows 11 Pro tests with development builds confirmed recovery at the deadline and after a restart. A third trial kept the change after confirmation. [Issue 65](https://github.com/OpenHATOS/zorva/issues/65) tracks tests with the installer and a live manager.
+
 [PR 80](https://github.com/OpenHATOS/zorva/pull/80) adds a separate, read-only review. The administrator checks the profile and risk. A managed computer also needs a signed approval from Windows Fleet. The approval expires within five minutes. Windows 11 Home and Pro tests confirmed the read-only probe. Recovery tests remain open.
 
 Start with an explicit request to enable a Windows Firewall profile. Keep the default in report mode. Keep Defender, encryption and update installation under separate review.
 
 - [x] Check effective settings and [policy conflicts](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules). Block changes if ownership is unclear or another manager controls the profile.
-- [ ] Preview the exact change and the risk to remote access. Require administrator confirmation. Record the previous value and start a local rollback timer before the change.
-- [ ] Read the effective state again. For remote changes, require a fresh server acknowledgement. For local changes, require local confirmation.
-- [ ] On timeout, restore only the value that Zorva changed if it still matches the Zorva value. Preserve later external changes.
-- [ ] Record the result and reason with the existing enforcement outcomes. Suspend repeated failures. Show recovery instructions on the computer.
+- [x] Preview the exact change and the risk to remote access. Require administrator confirmation. Record the previous value and start a local rollback timer before the change.
+- [x] Read the effective state again. For remote changes, require a fresh server acknowledgement. For local changes, require local confirmation.
+- [x] On timeout, restore only the value that Zorva changed if it still matches the Zorva value. Preserve later external changes.
+- [x] Record the result and reason with the existing enforcement outcomes. Suspend repeated failures. Show recovery instructions on the computer.
 
 **Exit test.** Simulate lost contact and a restart during the trial. Verify local recovery without server access. Verify that a second policy cycle makes no change after success.
 
