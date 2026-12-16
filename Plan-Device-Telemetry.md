@@ -143,6 +143,8 @@ The shared telemetry types are in [commit aa04e6e](https://github.com/OpenHATOS/
 
 **Issue:** [#30](https://github.com/OpenHATOS/zorva/issues/30)
 
+The server client and status endpoint are in [commit fa43008](https://github.com/OpenHATOS/zorva/commit/fa43008).
+
 **Files:**
 - Create: `server/crates/zorva-server/src/telemetry/mod.rs`, `telemetry/o2.rs`
 - Modify: `server/crates/zorva-server/src/lib.rs` (`AppState.telemetry: Option<Arc<O2Client>>`, routes), `server/crates/zorva-server/src/main.rs` (environment)
