@@ -6,7 +6,7 @@
 - **Reviewers:** Not yet assigned
 - **PRD:** None
 - **Target milestones:** None
-- **Tracking issues:** None yet. Future work: [Zorva #98](https://github.com/OpenHATOS/zorva/issues/98), [Zorva #99](https://github.com/OpenHATOS/zorva/issues/99). Earlier backlog: [EEP #34 to #44](https://github.com/OpenHATOS/EEP/issues/34)
+- **Tracking issues:** Epic [Zorva #107](https://github.com/OpenHATOS/zorva/issues/107). Phases [#108](https://github.com/OpenHATOS/zorva/issues/108) to [#115](https://github.com/OpenHATOS/zorva/issues/115). Future work: [Zorva #98](https://github.com/OpenHATOS/zorva/issues/98), [Zorva #99](https://github.com/OpenHATOS/zorva/issues/99). Earlier backlog: [EEP #34 to #44](https://github.com/OpenHATOS/EEP/issues/34)
 - **Background research:** [Research: deep scan spikes](Research-Deep-Scan-Spikes), [Endpoint protection research](Endpoint-Protection-Research), [Vendor and tool landscape](Vendor-and-Tool-Landscape), [ADR-0007](ADR-0007-Use-Firecracker-with-a-QEMU-Fallback-for-Analysis-VMs)
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
@@ -859,8 +859,7 @@ The documentation must say this.
 
 ## 15. Implementation plan
 
-No issues exist yet. Each phase becomes one milestone when the RFC is
-accepted.
+The epic is [Zorva #107](https://github.com/OpenHATOS/zorva/issues/107). Each phase has one issue: [#108](https://github.com/OpenHATOS/zorva/issues/108) to [#115](https://github.com/OpenHATOS/zorva/issues/115), in phase order. The [deep scan implementation plan](Plan-Deep-Scan) gives the tasks.
 
 | Phase | Work | Done when |
 |-------|------|-----------|

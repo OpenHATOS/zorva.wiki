@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Tracking:** epic [#107](https://github.com/OpenHATOS/zorva/issues/107), phase 1 [#108](https://github.com/OpenHATOS/zorva/issues/108).
+
 **Goal:** Phase 1 of deep scan: the shared types, the server queue, the presigned URLs and the enrolment of the analysis service. After phase 1, a test client can submit a hash, upload to a bucket, and an enrolled analysis service can lease the job, get a download URL and send a report.
 
 **Architecture:** A new module `deep_scan` in `zorva-server` holds the presigner, the store (Postgres and memory, as `DeviceStore` does), and the routes for devices, administrators and analysis services. The shared wire types go in `zorva-core::deep_scan` (MIT OR Apache-2.0). The server never reads sample bytes. It only signs URLs.
@@ -16,14 +18,14 @@ Each phase gets its own detailed plan when the previous phase merges. The phases
 
 | Phase | Scope | Detailed plan |
 |-------|-------|---------------|
-| 1 | Types, server queue, presigned URLs, analysis service enrolment | This page |
-| 2 | `zorva-analyzer`: Firecracker backend, static image, decryption, verdict rules | Later |
-| 3 | Dynamic image, guest agent (eBPF, file scan), `simulated` and `proxied` profiles, CPU set gate | Later |
-| 4 | Console pages, browser upload, agent escalation, `RequestSample`, hash lists, fleet block | Later |
-| 5 | `zorva-cli run-script` | Later |
-| 6 | AI step (Jev and DeepSeek Flash through OpenRouter) | Later |
-| 7 | QEMU backend and parity tests | Later |
-| 8 | Public hash lookups | Later |
+| 1 ([#108](https://github.com/OpenHATOS/zorva/issues/108)) | Types, server queue, presigned URLs, analysis service enrolment | This page |
+| 2 ([#109](https://github.com/OpenHATOS/zorva/issues/109)) | `zorva-analyzer`: Firecracker backend, static image, decryption, verdict rules | Later |
+| 3 ([#110](https://github.com/OpenHATOS/zorva/issues/110)) | Dynamic image, guest agent (eBPF, file scan), `simulated` and `proxied` profiles, CPU set gate | Later |
+| 4 ([#111](https://github.com/OpenHATOS/zorva/issues/111)) | Console pages, browser upload, agent escalation, `RequestSample`, hash lists, fleet block | Later |
+| 5 ([#112](https://github.com/OpenHATOS/zorva/issues/112)) | `zorva-cli run-script` | Later |
+| 6 ([#113](https://github.com/OpenHATOS/zorva/issues/113)) | AI step (Jev and DeepSeek Flash through OpenRouter) | Later |
+| 7 ([#114](https://github.com/OpenHATOS/zorva/issues/114)) | QEMU backend and parity tests | Later |
+| 8 ([#115](https://github.com/OpenHATOS/zorva/issues/115)) | Public hash lookups | Later |
 
 ## Global Constraints
 
@@ -52,7 +54,7 @@ Each phase gets its own detailed plan when the previous phase merges. The phases
 
 ---
 
-### Task 1: Shared deep scan types
+### Task 1: Shared deep scan types ([#116](https://github.com/OpenHATOS/zorva/issues/116))
 
 **Files:**
 - Create: `client/crates/zorva-core/src/deep_scan.rs`
@@ -134,7 +136,7 @@ git add client/crates/zorva-core/src/deep_scan.rs client/crates/zorva-core/src/l
 git commit -m "feat(core): add deep scan wire types"
 ```
 
-### Task 2: SigV4 presigner
+### Task 2: SigV4 presigner ([#117](https://github.com/OpenHATOS/zorva/issues/117))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/deep_scan/mod.rs` (module root, `pub(crate) mod presign;`)
@@ -211,7 +213,7 @@ git add server/crates/zorva-server/src/deep_scan server/crates/zorva-server/src/
 git commit -m "feat(server): add SigV4 presigner for deep scan objects"
 ```
 
-### Task 3: Configuration and state
+### Task 3: Configuration and state ([#118](https://github.com/OpenHATOS/zorva/issues/118))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/deep_scan/config.rs`
@@ -233,7 +235,7 @@ Variables: `ZORVA_DEEP_SCAN_S3_ENDPOINT`, `ZORVA_DEEP_SCAN_S3_REGION` (default `
 - [ ] **Step 4: Run the tests.** Expected: PASS, and `just rust server` passes.
 - [ ] **Step 5: Commit** with message `feat(server): configure deep scan object store from the environment`.
 
-### Task 4: Database schema and deep scan store
+### Task 4: Database schema and deep scan store ([#119](https://github.com/OpenHATOS/zorva/issues/119))
 
 **Files:**
 - Create: `server/crates/zorva-server/migrations/0037_deep_scan.sql`
@@ -299,7 +301,7 @@ Rules that the store owns:
 - [ ] **Step 4: Run the tests.** Expected: PASS. Run the ignored test with `ZORVA_TEST_DATABASE_URL` set to a disposable database. Expected: PASS.
 - [ ] **Step 5: Commit** with message `feat(server): add deep scan schema and job queue store`.
 
-### Task 5: Submission routes
+### Task 5: Submission routes ([#120](https://github.com/OpenHATOS/zorva/issues/120))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/deep_scan/submissions.rs`
@@ -328,7 +330,7 @@ Rules that the store owns:
 - [ ] **Step 4: Run the tests.** Expected: PASS. The OpenAPI test (`api_schema`) still passes.
 - [ ] **Step 5: Commit** with message `feat(server): accept deep scan submissions and issue upload URLs`.
 
-### Task 6: Analysis service enrolment and identity
+### Task 6: Analysis service enrolment and identity ([#121](https://github.com/OpenHATOS/zorva/issues/121))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/deep_scan/services.rs`
@@ -357,7 +359,7 @@ Rules that the store owns:
 - [ ] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Commit** with message `feat(server): enrol analysis services with their own certificates`.
 
-### Task 7: Job lease API for the analysis service
+### Task 7: Job lease API for the analysis service ([#122](https://github.com/OpenHATOS/zorva/issues/122))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/deep_scan/jobs.rs`
@@ -387,7 +389,7 @@ Rules that the store owns:
 - [ ] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Commit** with message `feat(server): add job lease API for analysis services`.
 
-### Task 8: Administrator job view, end-to-end test and documentation
+### Task 8: Administrator job view, end-to-end test and documentation ([#123](https://github.com/OpenHATOS/zorva/issues/123))
 
 **Files:**
 - Create: `server/crates/zorva-server/src/deep_scan/admin.rs`
