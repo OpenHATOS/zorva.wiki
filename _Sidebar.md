@@ -9,6 +9,7 @@
 - [CI migration plan](CI-Migration-Plan)
 - [Device telemetry implementation plan](Plan-Device-Telemetry)
 - [Windows client support plan](Plan-Windows-Clients)
+- [Deep scan implementation plan](Plan-Deep-Scan)
 
 **Deep scan research**
 
