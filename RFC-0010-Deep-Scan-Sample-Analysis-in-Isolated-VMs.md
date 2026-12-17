@@ -394,7 +394,8 @@ Agent routes (mutual TLS, device certificate):
 |-------|----------|
 | `POST /api/v1/deep-scan/submissions` | Body: hash, size, file type, source (`quarantine`, `unknown_executable`, `script`, `manual`), optional source URL. Response: `known` with verdict, `upload` with URL and headers, `pending_admin`, or `rejected` with reason. |
 | `POST /api/v1/deep-scan/submissions/{id}/uploaded` | The agent tells the server that the upload finished. The server makes the job. |
-| `GET /api/v1/deep-scan/verdicts/{sha256}` | Verdict for one hash, for `zorva-cli run-script` while it waits. |
+| `GET /api/v1/deep-scan/verdicts/{sha256}` | Verdict for one hash, for `zorva-cli run-script` while it waits. The query has the `device_id` of the device. |
+| `GET /api/v1/deep-scan/recipients` | The age public keys of the active analysis services. The query has the `device_id` of the device. |
 
 The signed list document goes in the existing `/api/v1/sync` response.
 
@@ -405,6 +406,10 @@ Console routes (administrator session, roles from RFC-0008):
 | `POST /api/v1/admin/deep-scan/submissions` | Admin | Same as the agent route, for the browser. |
 | `POST /api/v1/admin/deep-scan/requests` | Admin | Ask an agent for a sample. The server queues a signed `RequestSample` remote command. |
 | `GET /api/v1/admin/deep-scan/jobs` and `GET …/jobs/{id}` | Viewer | Jobs and reports. |
+| `GET /api/v1/admin/deep-scan/recipients` | Viewer | The age public keys of the active analysis services, for the browser. |
+| `GET /api/v1/admin/deep-scan/services` | Viewer | Analysis services, their last contact and status. |
+| `POST /api/v1/admin/deep-scan/services/codes` | Owner | Makes a one-time enrolment code for an analysis service. The code is valid for 1 hour. |
+| `POST /api/v1/admin/deep-scan/services/{id}/revoke` | Owner | Revokes an analysis service. |
 | `PUT /api/v1/admin/deep-scan/verdicts/{sha256}` | Admin | Change a verdict. Audited. |
 | `GET/PUT /api/v1/admin/deep-scan/lists` | Admin | Hash list entries. Audited. |
 | `GET/PUT /api/v1/admin/deep-scan/settings` | Owner | Store, retention, lookups, services. |
@@ -414,7 +419,8 @@ Analysis service routes (mutual TLS, analyzer certificate with role
 
 | Route | Function |
 |-------|----------|
-| `POST /api/v1/analysis/jobs/lease` | Long poll. Returns one job and a lease of 10 minutes, or `204` after 30 seconds. |
+| `POST /api/v1/analysis/enroll` | No client certificate. The service sends a one-time code. The server issues a client certificate for 365 days. |
+| `POST /api/v1/analysis/jobs/lease` | Long poll. Returns one job and a lease of 10 minutes, or `204` after 25 seconds. The wait is shorter than the request timeout of 30 seconds. |
 | `POST /api/v1/analysis/jobs/{id}/extend` | Extends the lease. |
 | `POST /api/v1/analysis/jobs/{id}/sample-url` | Returns a GET URL for the sample. |
 | `POST /api/v1/analysis/jobs/{id}/artifact-urls` | Returns PUT URLs for named artifacts. |
@@ -871,3 +877,9 @@ The epic is [Zorva #107](https://github.com/OpenHATOS/zorva/issues/107). Each ph
 | 6. AI | OpenRouter client, Jev classifier, explainer, verdict merge. | Tests with a recorded OpenRouter response pass. |
 | 7. QEMU backend | Second backend and parity tests. Docs list the differences. | Parity test passes. |
 | 8. Lookups | CIRCL hashlookup and MalwareBazaar, off by default. | Lookup tests pass. |
+
+### 15.1 Status
+
+Phase 1 is implemented in these commits of the Zorva repository: [types](https://github.com/OpenHATOS/zorva/commit/fcd2af2), [configuration, presigner and store](https://github.com/OpenHATOS/zorva/commit/f15a55a), [submission routes](https://github.com/OpenHATOS/zorva/commit/8d65b33), [service enrolment](https://github.com/OpenHATOS/zorva/commit/7dd38ce) and [job lease API, administrator job view and setup guide](https://github.com/OpenHATOS/zorva/commit/ea04e19). The Garage end-to-end test passes. The test needs a running Garage and is not part of the normal test run.
+
+Phases 2 to 8 are not started. This RFC stays in the status `draft`.

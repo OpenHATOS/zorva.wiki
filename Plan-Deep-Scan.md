@@ -18,7 +18,7 @@ Each phase gets its own detailed plan when the previous phase merges. The phases
 
 | Phase | Scope | Detailed plan |
 |-------|-------|---------------|
-| 1 ([#108](https://github.com/OpenHATOS/zorva/issues/108)) | Types, server queue, presigned URLs, analysis service enrolment | This page |
+| 1 ([#108](https://github.com/OpenHATOS/zorva/issues/108)) | Types, server queue, presigned URLs, analysis service enrolment | This page. Implemented. See [RFC-0010 section 15.1](RFC-0010-Deep-Scan-Sample-Analysis-in-Isolated-VMs#151-status). |
 | 2 ([#109](https://github.com/OpenHATOS/zorva/issues/109)) | `zorva-analyzer`: Firecracker backend, static image, decryption, verdict rules | Later |
 | 3 ([#110](https://github.com/OpenHATOS/zorva/issues/110)) | Dynamic image, guest agent (eBPF, file scan), `simulated` and `proxied` profiles, CPU set gate | Later |
 | 4 ([#111](https://github.com/OpenHATOS/zorva/issues/111)) | Console pages, browser upload, agent escalation, `RequestSample`, hash lists, fleet block | Later |
@@ -337,14 +337,14 @@ Rules that the store owns:
 - Modify: `server/crates/zorva-server/src/lib.rs` (routes)
 
 **Interfaces:**
-- Consumes: `DeviceCa::issue_client_cert(DeviceId::from_uuid(service_id), &public_key, validity_secs)`, `tls::TlsPeer`, `AnalyzerEnrollRequest/Response` (Task 1).
+- Consumes: `DeviceCa::issue_service_cert(service_id, &public_key, validity_secs)`. This is a new method, because `issue_client_cert` limits the validity to 30 days and a service certificate needs up to 366 days., `tls::TlsPeer`, `AnalyzerEnrollRequest/Response` (Task 1).
 - Produces:
   - `POST /api/v1/admin/deep-scan/services/codes` (Owner): returns `{code, expires_at}`. Code: 128 random bits, Base32. The server stores only the SHA-256 hash of the code. The code expires in 1 hour.
   - `POST /api/v1/analysis/enroll` (no client certificate): takes `AnalyzerEnrollRequest`, uses the code one time, issues a client certificate valid for 365 days, and stores the fingerprint and the `age_recipient` in `analysis_services`.
   - `GET /api/v1/admin/deep-scan/services` (Viewer): list with `name`, `last_seen`, `status`, `revoked_at`.
   - `POST /api/v1/admin/deep-scan/services/{id}/revoke` (Owner).
   - `pub(crate) async fn require_analyzer(store: &DeviceStore, peer: Option<Extension<ConnectInfo<tls::TlsPeer>>>) -> Result<Uuid /* service_id */, ApiError>`: finds the service by certificate fingerprint and rejects a revoked service (RFC-0010-R36).
-  - `GET /api/v1/deep-scan/recipients` (device mutual TLS and admin session): the `age_recipient` of each active service, for encryption (RFC-0010 section 6.4).
+  - `GET /api/v1/deep-scan/recipients?device_id=` (device mutual TLS) and `GET /api/v1/admin/deep-scan/recipients` (administrator session): the `age_recipient` of each active service, for encryption (RFC-0010 section 6.4). The two routes have different paths, because one path cannot have two `GET` handlers in the router.
 - Audit events: `deep_scan.service.code_create`, `deep_scan.service.enroll`, `deep_scan.service.revoke`.
 
 - [ ] **Step 1: Write the failing tests:**
@@ -368,7 +368,7 @@ Rules that the store owns:
 **Interfaces:**
 - Consumes: `require_analyzer` (Task 6), store functions (Task 4), `presign_get`, `presign_put` (Task 2).
 - Produces routes (all require `require_analyzer`):
-  - `POST /api/v1/analysis/jobs/lease`: `200` with `AnalysisJob`, or `204` after `LONG_POLL_SECS` with no job. The handler checks the store each second. Tests use a `poll_interval` and a `long_poll` duration from a `#[cfg(test)]` setting, so they do not wait 30 seconds.
+  - `POST /api/v1/analysis/jobs/lease`: `200` with `AnalysisJob`, or `204` after `LONG_POLL_SECS - 5` (25 seconds) with no job. The wait is shorter than the request timeout of 30 seconds. The handler checks the store each second. Tests use a `poll_interval` and a `long_poll` duration from a `#[cfg(test)]` setting, so they do not wait 30 seconds.
   - `POST /api/v1/analysis/jobs/{id}/extend` gives `{lease_expires_at}`.
   - `POST /api/v1/analysis/jobs/{id}/sample-url` gives `PresignedRequest` (GET, `PRESIGN_TTL_SECS`).
   - `POST /api/v1/analysis/jobs/{id}/artifact-urls` with body `{names: Vec<String>}` (at most 20 names, each `[A-Za-z0-9._-]{1,64}`) gives a map of name to `PresignedRequest` (PUT). Artifact PUTs do not sign a checksum (the service makes them), but they sign `content-type`.
