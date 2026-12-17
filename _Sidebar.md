@@ -10,6 +10,10 @@
 - [Device telemetry implementation plan](Plan-Device-Telemetry)
 - [Windows client support plan](Plan-Windows-Clients)
 
+**Deep scan research**
+
+- [Research: deep scan spikes](Research-Deep-Scan-Spikes)
+
 **Device telemetry research**
 
 - [Research: device telemetry and OpenObserve](Research-Device-Telemetry-and-OpenObserve)

@@ -7,7 +7,7 @@
 - **PRD:** None
 - **Target milestones:** None
 - **Tracking issues:** None yet. Future work: [Zorva #98](https://github.com/OpenHATOS/zorva/issues/98), [Zorva #99](https://github.com/OpenHATOS/zorva/issues/99). Earlier backlog: [EEP #34 to #44](https://github.com/OpenHATOS/EEP/issues/34)
-- **Background research:** [Endpoint protection research](Endpoint-Protection-Research), [Vendor and tool landscape](Vendor-and-Tool-Landscape), [ADR-0007](ADR-0007-Use-Firecracker-with-a-QEMU-Fallback-for-Analysis-VMs)
+- **Background research:** [Research: deep scan spikes](Research-Deep-Scan-Spikes), [Endpoint protection research](Endpoint-Protection-Research), [Vendor and tool landscape](Vendor-and-Tool-Landscape), [ADR-0007](ADR-0007-Use-Firecracker-with-a-QEMU-Fallback-for-Analysis-VMs)
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
@@ -129,6 +129,10 @@ Use cases:
 | RFC-0010-R14 | While the network profile of a run is `none`, the analysis service SHALL give the VM no network device. | Security |
 | RFC-0010-R15 | While the network profile of a run is `simulated`, the analysis service SHALL connect the VM only to the simulated services, and SHALL record all packets. | Security |
 | RFC-0010-R16 | While the network profile of a run is `proxied`, the analysis service SHALL let the VM connect only through the recording proxy, and SHALL record each URL and the hash of each downloaded body. | Goal 6 |
+| RFC-0010-R39 | When the analysis service starts a `proxied` run, the service SHALL make a new CA for that run, SHALL put only the CA certificate in the guest, and SHALL delete the CA private key when the run ends. | Security |
+| RFC-0010-R40 | When a dynamic run ends, the guest agent SHALL record the path and the SHA-256 hash of each file that has a change time after the start of the run. | Goal 6 |
+| RFC-0010-R41 | When the server issues an upload URL, the server SHALL sign the `Content-Length` and the `x-amz-checksum-sha256` of the encrypted object into the URL. | Security |
+| RFC-0010-R42 | When `zorva-cli run-script` and the analysis service start a script, they SHALL use the same interpreter. | Goal 6 |
 | RFC-0010-R17 | The analysis service SHALL use the `simulated` profile for a submission from automatic escalation unless the administrator selects another profile. | Security |
 | RFC-0010-R18 | When the analysis service finds a Firecracker binary and a usable `/dev/kvm`, the service SHALL use the Firecracker backend unless configuration selects QEMU. | Goal 4 |
 | RFC-0010-R19 | If the Firecracker backend is not available, then the analysis service SHALL use the QEMU backend and SHALL show the backend in its status. | Goal 4 |
@@ -312,7 +316,7 @@ sequenceDiagram
     participant B as Object store
     participant Z as zorva-analyzer
     participant V as Analysis VM
-    A->>S: submit {sha256, size, type, source}
+    A->>S: submit {sha256, size, encrypted sha256 and size, type, source}
     S-->>A: known verdict, or upload URL (PUT, 15 min)
     A->>B: PUT encrypted sample
     A->>S: uploaded
@@ -341,9 +345,21 @@ sequenceDiagram
   when an administrator tells it to.
 - For console uploads, the bucket CORS rule permits `PUT` from the
   console origin only.
-- The upload URL signs `content-type: application/octet-stream`. The
-  server also tries to sign `content-length` (see section 13). The
-  analysis service always checks size and hash (RFC-0010-R9).
+- The submitter encrypts the sample first (section 6.4). It then sends
+  the hash and the size of the plaintext, and the SHA-256 hash and the
+  size of the encrypted object.
+- The upload URL signs `content-type: application/octet-stream`,
+  `Content-Length` and `x-amz-checksum-sha256` of the encrypted object
+  (RFC-0010-R41). The store rejects a body with a different size or
+  hash. A test on 2026-12-17 confirmed this on R2 and on Garage (see
+  [Research: deep scan spikes](Research-Deep-Scan-Spikes)). The
+  analysis service also checks the plaintext size and hash
+  (RFC-0010-R9).
+- The presign credential has access to the objects of one bucket only.
+  The administrator sets the lifecycle rule and the CORS rule one time,
+  at setup, with the administration tools of the store. On R2 this is
+  the Cloudflare dashboard or API, because a bucket token cannot change
+  these rules.
 
 ### 6.4 Sample encryption
 
@@ -475,8 +491,13 @@ For each job, `zorva-analyzer` does these steps:
    network profile of the job. The guest agent starts the sample with
    an unprivileged user account. It uses `sudo` for package installs. It
    records:
-   - all system calls of the process tree with `strace -f`
-   - the file changes, from a list of the overlay upper directory
+   - the process tree, `execve` calls, file opens and network connects
+     with eBPF (`bpftrace` or a small libbpf program). `strace -f` is
+     the fallback.
+   - each new or changed file, with its path and SHA-256 hash. The scan
+     uses the change time, not the modification time, because `tar`
+     keeps the modification time of extracted files. The scan includes
+     all files, not only executable files (RFC-0010-R40).
    - new services, timers, cron entries, autostart files and SSH keys
    - the packet capture from the host side of the tap device
 4. **Score.** Apply the verdict rules (section 6.10).
@@ -485,10 +506,15 @@ For each job, `zorva-analyzer` does these steps:
    Destroy the VMs and delete the plaintext.
 
 The static image and the dynamic image are Fedora 45 minimal root
-file systems with a Zorva guest kernel. The guest kernel has BTF,
-kprobes and syscall tracepoints. Thus a subsequent version can use eBPF
-tracing. The Firecracker CI kernel does not have them (tested on
-2026-12-17). The project CI builds the images from the recipes in
+file systems (about 430 MiB) with a Zorva guest kernel. The guest
+kernel is Linux 6.18 LTS. Its configuration is the Firecracker file
+`microvm-kernel-ci-x86_64-6.18.config`, the Firecracker
+`ftrace.config` fragment and a Zorva fragment (BTF, kprobes, uprobes,
+BPF events, vsock, overlay). The build removes DWARF and keeps BTF
+(41 MiB). The Firecracker CI kernel does not have BTF or kprobes. The
+guest init makes `/dev/fd` and the standard stream links, because
+`bpftrace` needs them. A test on 2026-12-17 measured 0.30 s from start
+to the guest init. The project CI builds the images from the recipes in
 `server/deploy/analyzer-images/` and signs them with the release
 signing key. A host can also build the images locally with
 `zorva-analyzer images build`. The service checks the signature of a
@@ -530,11 +556,20 @@ Network profiles:
 - `simulated`: a tap device on an isolated bridge. INetSim on that bridge answers DNS, HTTP, HTTPS
   and SMTP. The bridge has no route out. Default for escalation.
 - `proxied`: a tap device whose only route is a recording HTTP(S)
-  proxy on the host. The proxy permits `GET` and `HEAD`, records each URL, keeps each body as an
-  artifact, and limits size and count. The proxy does not do TLS
-  interception. It records the host name from CONNECT, and the guest
-  fetch tool logs show full URLs. Default for `script` submissions
-  and selectable for console submissions.
+  proxy on the host. The proxy permits `GET` and `HEAD`, records each
+  URL, keeps each body as an artifact, and limits size and count.
+  Default for `script` submissions and selectable for console
+  submissions.
+  - The service makes a new CA for each run. The guest trusts the CA
+    certificate. The proxy decrypts TLS with it and records the URL and
+    the hash of each body (RFC-0010-R39). Without a CA, the proxy sees
+    only host names (tested on 2026-12-17).
+  - A client that pins its certificate fails, or bypasses the CA. For
+    those downloads, the report has the host name from CONNECT and the
+    file hashes from the disk scan in the guest (RFC-0010-R40).
+  - The guest sets `http_proxy`, `https_proxy`, `SSL_CERT_FILE` and
+    `CURL_CA_BUNDLE`. A subsequent version can add a transparent proxy
+    for clients that ignore these variables.
 
 ### 6.10 Verdict rules
 
@@ -618,8 +653,15 @@ local list files only. Steps:
    `script_verdict_wait_secs`.
 6. If no verdict comes, show the local static findings and apply
    `unknown_script`.
-7. Start the shell with the local file as its argument. Give the
-   script the same standard input and arguments as the user gives.
+7. Start the interpreter with the local file as its argument. Give
+   the script the same standard input and arguments as the user gives.
+
+The interpreter comes from the `--shell` option. Without the option,
+it comes from the shebang line of the script. If the script has no
+shebang line, the interpreter is `sh`. The submission includes the
+interpreter, and the analysis service uses the same one
+(RFC-0010-R42). Some installers require `bash`: the nvm installer
+stops when `sh` starts it.
 
 The command does not download the URL a second time (RFC-0010-R31).
 
@@ -670,7 +712,8 @@ Threats and controls:
 | Sample escapes the VM | Hardware VM, small device model, `jailer`, own UID, seccomp. No sample bytes on the host outside a raw image file. |
 | Hostile file attacks a parser (ClamAV, unblob, capa) | Parsers run in the static VM, not on the host (RFC-0010-R11). |
 | Side channel from a VM to other workloads (L1TF, MDS, MMIO stale data) | Dedicated CPU set with SMT siblings. Dynamic runs stop if not isolated (RFC-0010-R21). CPUs from before 2018 can have SMT exposure and no MMIO stale data mitigation. |
-| Sample attacks the internet | `simulated` profile by default. `proxied` permits only `GET` and `HEAD` through a proxy with limits. |
+| Sample attacks the internet | `simulated` profile by default. `proxied` permits only `GET` and `HEAD` through a proxy with limits. A `GET` can still send data in its URL, so `proxied` is not the default for escalated files. |
+| Per-run CA misuse | The CA private key stays on the host and is deleted after the run (RFC-0010-R39). The guest trusts only that CA, and only for that run. |
 | Upload URL misuse | 15-minute expiry. One key for each submission. Hash and size check. Object deleted on a mismatch (RFC-0010-R10). |
 | Store operator reads samples | age encryption to the analysis service key (RFC-0010-R7). |
 | False report from a fake analysis service | Analyzer certificate with role `analyzer` only (RFC-0010-R36). Audit of service enrolment. |
@@ -791,9 +834,8 @@ The documentation must say this.
 
 ## 13. Unresolved questions
 
-- Can a presigned PUT URL on R2 enforce `content-length`? If not, is
-  the size check after download enough, or does the server need a
-  bucket-side limit? MinIO and Garage behavior must also be checked.
+- MinIO and AWS S3 behavior for signed `x-amz-checksum-sha256` was not
+  tested. R2 and Garage reject a different body.
 - Does `typage` encrypt large files (200 MiB) in all supported browsers
   without problems?
 - Does OpenRouter apply `data_collection: deny` to the Jev provider?
@@ -801,8 +843,6 @@ The documentation must say this.
 - What default retention period for samples do administrators expect:
   30 days, or less?
 - Is 7 days the correct expiry for a script `allow` entry?
-- Is a recording proxy without TLS interception enough to see second
-  stage downloads? The alternative is a per-run CA in the guest.
 - How frequently must the project publish new guest images, apart
   from signature updates?
 

@@ -19,6 +19,10 @@ For user and administrator documentation, go to
 - [Device telemetry implementation plan](Plan-Device-Telemetry) gives the tasks for RFC-0004.
 - [Windows client support plan](Plan-Windows-Clients) covers local protection and fleet management for Windows 10 and 11.
 
+## Deep scan research
+
+- [Research: deep scan spikes](Research-Deep-Scan-Spikes). Tests of install script downloads, the guest image and presigned URL limits for RFC-0010.
+
 ## Device telemetry research
 
 - [Research: device telemetry and OpenObserve](Research-Device-Telemetry-and-OpenObserve). OTel metrics, OpenObserve facts, transport and privacy.
