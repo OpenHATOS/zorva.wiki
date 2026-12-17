@@ -13,3 +13,4 @@ Use the next free number.
 | [ADR-0004](ADR-0004-Set-the-Minimum-Supported-Rust-Version) | Set the minimum supported Rust version to 1.100 | proposed | One minimum version for the Cargo workspaces of Zorva. |
 | [ADR-0005](ADR-0005-Send-Device-Telemetry-over-the-Management-Connection) | Send device telemetry over the management connection | proposed | Devices send telemetry over mutual TLS to the server, and the server forwards it to the store. |
 | [ADR-0006](ADR-0006-Use-OpenObserve-as-the-Telemetry-Store) | Use OpenObserve as the telemetry store | proposed | One private OpenObserve container keeps device metrics and logs. |
+| [ADR-0007](ADR-0007-Use-Firecracker-with-a-QEMU-Fallback-for-Analysis-VMs) | Use Firecracker with a QEMU fallback for analysis VMs | proposed | Firecracker is the primary VM backend for deep scan. QEMU/KVM is the fallback and the future Windows backend. |
