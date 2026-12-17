@@ -115,6 +115,8 @@ Start with an explicit request to enable a Windows Firewall profile. Keep the de
 
 ### 5. Pilot and release
 
+[PR 85](https://github.com/OpenHATOS/zorva/pull/85) publishes the [windows-v0.2.0 pilot prerelease](https://github.com/OpenHATOS/zorva/releases/tag/windows-v0.2.0). The workflow tests the MSI and verifies attestations before publication. The offline Home test uses the same files. The [test record](https://github.com/OpenHATOS/zorva/issues/67#issuecomment-7791596625) lists the open tests.
+
 [PR 85](https://github.com/OpenHATOS/zorva/pull/85) records the pilot prerelease decision and links the [rollout guide](https://openhatos.github.io/zorva/admin/windows-rollout/). General availability remains on hold. Tests of an earlier attested client and mixed versions remain open.
 
 [PR 84](https://github.com/OpenHATOS/zorva/pull/84) adds the [Windows support matrix](https://openhatos.github.io/zorva/reference/windows-support-matrix/) and the [administrator guide](https://openhatos.github.io/zorva/admin/windows-quick-start/). Fleet Operations can issue a code with no default pack. Use this option for certificate recovery. The first pilot had no earlier attested MSI for a rollback test. Keep general availability on hold.
