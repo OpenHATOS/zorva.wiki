@@ -443,10 +443,11 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - Create: `server/deploy/helm/zorva/templates/openobserve-statefulset.yaml`, `openobserve-service.yaml`, `openobserve-networkpolicy.yaml`
 - Modify: `server/deploy/helm/zorva/values.yaml` (`telemetry.enabled: true`, `telemetry.image`, `telemetry.retentionDays: 14`, `telemetry.storage.size: 10Gi`, `telemetry.existingSecret`)
 
-- [ ] **Step 1:** Write a CI check: `helm template` output has a `Service` of type `ClusterIP` for O2 and no `Ingress` for O2.
-- [ ] **Step 2:** Add the templates. The `NetworkPolicy` permits ingress to O2 only from the `zorva-server` pods.
+- [x] **Step 1:** Write a CI check: `helm template` output has a `Service` of type `ClusterIP` for O2 and no `Ingress` for O2.
+- [x] **Step 2:** Add the templates. The `NetworkPolicy` permits ingress to O2 only from the `zorva-server` pods.
 - [ ] **Step 3:** Verify: `helm lint` and `helm template` pass. Install on a `kind` cluster and confirm that `GET /api/v1/telemetry/status` gives `reachable: true`.
-- [ ] **Step 4:** Commit: `Add OpenObserve to the Helm chart`.
+  The Helm checks are complete. The `kind` cluster test is not complete.
+- [x] **Step 4:** Commit: `Add OpenObserve to the Helm chart`. The chart commit is `743ce12`.
 
 ### Task 16: Telemetry status in the desktop GUI and fleet warnings
 

@@ -558,7 +558,7 @@ The agent does not collect process lists, command lines, file contents,
 browser history or keyboard input.
 
 The connection between `zorva-server` and O2 is plain HTTP on the private
-container network. The Helm chart can add a `NetworkPolicy` that permits
+container network. The Helm chart adds a `NetworkPolicy` that permits
 only `zorva-server` to connect to O2.
 
 ## 9. Testing
