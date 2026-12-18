@@ -387,8 +387,8 @@ This is a different issue, because a reviewer can reject the charts and still ac
   - `maps_priority_to_otel_severity`: `PRIORITY 3` gives `SEVERITY_NUMBER_ERROR` and text `err`
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [x] **Step 3:** Implement the reader with `tokio::process::Command` and a line reader. Restart with a delay from 1 s to 5 min.
-- [ ] **Step 4:** Run the tests. On a Fedora VM, turn on logs and confirm records in the spool with `zorva telemetry`.
-  The agent tests and lint are complete. The enforcing Fedora VM test is not complete.
+- [x] **Step 4:** Run the tests. On a Fedora VM, turn on logs and confirm records in the spool with `zorva telemetry`.
+  The agent tests and lint are complete. On a Fedora 45 VM with SELinux enforcing, the agent collected a new system record and uploaded it. It dropped a user session record and a record before collection started. A binary record with invalid UTF-8 did not stop the collector. The agent saved the cursor after the spool write. After a restart, it used `--after-cursor`. `zorva telemetry` showed the configured policy, the running collector, the upload time, and an empty queue.
 - [x] **Step 5:** Coordinate with issue #20 (SELinux): add the permissions for `journalctl` to read `/var/log/journal`.
 - [x] **Step 6:** Commit: `Collect system journal records for device telemetry`. The agent commit is `1150445`.
 
@@ -418,8 +418,8 @@ This is a different issue, because a reviewer can reject the charts and still ac
   - `log_search_cursor_gives_next_page`
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [x] **Step 3:** Implement. The cursor contains the time range, offset, sort fields and search filter binding.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-  The server unit tests and lint are complete. The live end-to-end test is not complete.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+  The server unit tests and lint are complete. All 12 targeted search tests passed. In a live test with the Fedora agent, the server, PostgreSQL, and OpenObserve, an Owner search returned the collected records. Paging with a cursor returned the next record. The server returned 403 to a Viewer and 400 for invalid input. It returned 403 when the CSRF token was missing. The server recorded `telemetry.logs.search` with the actor, device, text, unit, and time range. Searches for `%`, quotes, and backslashes matched the literal text.
 - [x] **Step 5:** Commit: `Add audited device log search`. The API commit is `278df4a`.
 
 ### Task 14: Console Logs view and log settings
@@ -448,8 +448,8 @@ This is a different issue, because a reviewer can reject the charts and still ac
 
 - [x] **Step 1:** Write a CI check: `helm template` output has a `Service` of type `ClusterIP` for O2 and no `Ingress` for O2.
 - [x] **Step 2:** Add the templates. The `NetworkPolicy` permits ingress to O2 only from the `zorva-server` pods.
-- [ ] **Step 3:** Verify: `helm lint` and `helm template` pass. Install on a `kind` cluster and confirm that `GET /api/v1/telemetry/status` gives `reachable: true`.
-  The Helm checks are complete. The `kind` cluster test is not complete.
+- [x] **Step 3:** Verify: `helm lint` and `helm template` pass. Install on a `kind` cluster and confirm that `GET /api/v1/telemetry/status` gives `reachable: true`.
+  The Helm checks are complete. An isolated `kind` installation bound the 10 GiB data claim and kept the OpenObserve Service as ClusterIP with no Ingress. A test pod without the server labels could not connect to port 5080. A server request to the store returned HTTP 200. `GET /api/v1/telemetry/status` returned `configured: true`, `reachable: true`, and `retention_days: 14`.
 - [x] **Step 4:** Commit: `Add OpenObserve to the Helm chart`. The chart commit is `743ce12`.
 
 ### Task 16: Telemetry status in the desktop GUI and fleet warnings
