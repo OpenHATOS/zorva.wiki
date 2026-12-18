@@ -419,7 +419,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [x] **Step 3:** Implement. The cursor contains the time range, offset, sort fields and search filter binding.
 - [x] **Step 4:** Run the tests. Expected: PASS.
-  The server unit tests and lint are complete. All 12 targeted search tests passed. In a live test with the Fedora agent, the server, PostgreSQL, and OpenObserve, an Owner search returned the collected records. Paging with a cursor returned the next record. The server returned 403 to a Viewer and 400 for invalid input. It returned 403 when the CSRF token was missing. The server recorded `telemetry.logs.search` with the actor, device, text, unit, and time range. Searches for `%`, quotes, and backslashes matched the literal text.
+  The server unit tests and lint are complete. All 12 targeted search tests passed. In a live test with the Fedora agent, the server, PostgreSQL, and OpenObserve, an Owner search returned the collected records. Paging with a cursor returned the next record. The server returned 403 to a Viewer and 400 for invalid input. It returned 403 when the CSRF token was missing. The server recorded `telemetry.logs.search` with the actor, device, text, unit, and time range. A search for `%` did not match every record. Searches for a quote and a backslash matched the literal text.
 - [x] **Step 5:** Commit: `Add audited device log search`. The API commit is `278df4a`.
 
 ### Task 14: Console Logs view and log settings
@@ -471,7 +471,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 **Files:**
 - Modify: the existing VM acceptance scripts (see issue #23), `web/src/content/docs/admin/telemetry.md`, `web/src/content/docs/user/telemetry.md`, `web/src/content/docs/admin/overview.md`
 
-- [ ] **Step 1:** Add a VM scenario: enroll a Fedora VM, turn on metrics and logs, wait 2 intervals, call `logger -p user.err zorva-e2e-marker` as root, and assert that the summary has data and that a log search for `zorva-e2e-marker` gives one record.
+- [ ] **Step 1:** Add a VM scenario: enroll a Fedora VM, turn on metrics and logs, wait 2 intervals, call `systemd-run --quiet --collect --wait --unit=zorva-e2e-marker logger -p user.err zorva-e2e-marker` in a system unit, and assert that the summary has data and that a log search for `zorva-e2e-marker` gives one record. Do not call `logger` directly from the login session because the agent drops user-session records.
 - [ ] **Step 2:** Add the backup note (O2 data is not in the server backup) and the RPM note (start O2 as a container) to the administrator guide.
 - [ ] **Step 3:** Run `nobotrs` and `ste100.py check` on the new web pages. Fix the results.
 - [ ] **Step 4:** Commit: `Add the telemetry end-to-end test and complete the documentation`.

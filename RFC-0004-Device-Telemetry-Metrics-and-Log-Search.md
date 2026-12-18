@@ -77,7 +77,7 @@ can give this data with no new network setup.
 | RFC-0004-R1 | The agent SHALL NOT collect or send telemetry unless the active signed policy turns it on. | Mission: transparency |
 | RFC-0004-R2 | While metrics are on in policy, the agent SHALL collect the metrics in section 6.3 at the policy interval. | Goal 1 |
 | RFC-0004-R3 | While logs are on in policy, the agent SHALL collect journal records at or above the policy priority. | Goal 2 |
-| RFC-0004-R4 | While `logs.include_user_sessions` is false, the agent SHALL NOT collect journal records that have a `_UID` of 1000 or more. | Privacy |
+| RFC-0004-R4 | While `logs.include_user_sessions` is false, the agent SHALL NOT collect a journal record that has a user-session attribute, has a `_UID` of 1000 or more, or has no `_UID` unless its transport is `kernel`. | Privacy |
 | RFC-0004-R5 | When the agent cannot deliver a batch, the agent SHALL keep the batch in the on-disk spool. | Mission: offline |
 | RFC-0004-R6 | If the spool is larger than its size limit, then the agent SHALL delete the oldest batches first and SHALL count the deleted records. | Goal 5 |
 | RFC-0004-R7 | When the agent sends telemetry, the agent SHALL use the enrolled device certificate on the management connection. | ADR-0005 |
@@ -321,8 +321,11 @@ journalctl --output=json --all --follow --no-tail --priority=0..<N>
 
 - If no cursor is saved, the agent starts from the current time
   (`--since=now`). It does not send past logs.
-- When `include_user_sessions` is false, the agent drops user session records
-  and records without a system UID. It keeps unattributed kernel records.
+- When `include_user_sessions` is false, the agent drops a record that has
+  `_SYSTEMD_USER_UNIT` or `_SYSTEMD_OWNER_UID`, has a `_UID` of 1000 or more,
+  or has no `_UID` unless its transport is `kernel`. This rule also drops
+  records from root processes in a login session. It keeps unattributed
+  kernel records.
 - The agent drops each record whose `_SYSTEMD_UNIT` is in
   `exclude_units`.
 - The agent always drops records from its own service units to prevent a loop.
