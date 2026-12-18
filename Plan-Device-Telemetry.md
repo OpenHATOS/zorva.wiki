@@ -396,13 +396,14 @@ This is a different issue, because a reviewer can reject the charts and still ac
 **Issue:** [#39](https://github.com/OpenHATOS/zorva/issues/39)
 
 **Files:**
-- Modify: `server/crates/zorva-server/src/telemetry/query.rs`, `server/crates/zorva-server/src/lib.rs`
+- Create: `server/crates/zorva-server/src/telemetry/log_search.rs`
+- Modify: `server/crates/zorva-server/src/telemetry/o2.rs`, `server/crates/zorva-server/src/lib.rs`
 
 **Interfaces:**
-- Consumes: `O2Client::search`, `record_admin_audit`
+- Consumes: `O2Client::search`, `require_admin_audit`
 - Produces:
   - `pub(crate) struct LogSearch { text: Option<String>, from: Option<DateTime<Utc>>, to: Option<DateTime<Utc>>, min_priority: Option<JournalPriority>, unit: Option<String>, limit: Option<u32>, cursor: Option<String> }`
-  - `pub(crate) fn log_search_sql(device: DeviceId, q: &ValidatedLogSearch) -> String`
+  - `log_search_sql(device, search, sort_mask)`
   - `POST /api/v1/devices/{id}/logs/search` → `{ records: [{ time, priority, unit, identifier, pid, message }], next_cursor }`
 
 - [ ] **Step 1: Write the failing tests:**
@@ -415,9 +416,10 @@ This is a different issue, because a reviewer can reject the charts and still ac
   - `log_search_always_filters_device`
   - `log_search_cursor_gives_next_page`
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement. The cursor is base64 of `{ "before_us": i64, "skip": u32 }`.
+- [x] **Step 3:** Implement. The cursor contains the time range, offset, sort fields and search filter binding.
 - [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit: `Add audited device log search`.
+  The server unit tests and lint are complete. The live end-to-end test is not complete.
+- [x] **Step 5:** Commit: `Add audited device log search`. The API commit is `278df4a`.
 
 ### Task 14: Console Logs view and log settings
 

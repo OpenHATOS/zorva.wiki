@@ -465,12 +465,14 @@ Log search request:
 
 Rules:
 
-- `text`: maximum 200 characters. No control characters. The server
-  escapes single quotes and uses `match_all('<text>')`.
+- `text`: maximum 200 characters. No control characters. The server uses
+  character codes and `strpos` to search for literal text.
 - `unit`: maximum 256 characters. It must match `^[A-Za-z0-9@._:\\-]+$`.
 - Time range: maximum 7 days. `from` defaults to `to` minus 24 hours.
 - `limit`: 1 to 500. Default 100.
-- `cursor`: an opaque value from the previous page.
+- `cursor`: an opaque value from the previous page. The cursor contains the
+  time range and a binding to the device and search filters.
+- The search is not a snapshot. New or late records can change subsequent pages.
 - Each query has `zorva_device_id = '<uuid>'` in its `WHERE` clause.
 - Response: `{ records: [{ time, priority, unit, identifier, pid,
   message }], next_cursor }`.
