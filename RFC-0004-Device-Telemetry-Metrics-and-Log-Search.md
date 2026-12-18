@@ -315,18 +315,19 @@ The `telemetry::journal` module starts this command and reads one JSON
 object on each line:
 
 ```
-journalctl --output=json --follow --no-tail --priority=0..<N>
+journalctl --output=json --all --follow --no-tail --priority=0..<N>
            [--after-cursor=<saved cursor>]
 ```
 
 - If no cursor is saved, the agent starts from the current time
   (`--since=now`). It does not send past logs.
-- The agent drops each record with `_UID >= 1000` while
-  `include_user_sessions` is false.
+- When `include_user_sessions` is false, the agent drops user session records
+  and records without a system UID. It keeps unattributed kernel records.
 - The agent drops each record whose `_SYSTEMD_UNIT` is in
   `exclude_units`.
-- The agent always drops records from `zorva-agent.service`, to prevent a
-  loop.
+- The agent always drops records from its own service units to prevent a loop.
+- The agent drops a journal JSON entry that is larger than 1 MiB and adds
+  one to the dropped record count.
 - Mapping: `MESSAGE` to the body (maximum 8 KiB, with the suffix
   `…[truncated]`), `PRIORITY` to `severity_number` and `severity_text`,
   `__REALTIME_TIMESTAMP` to `time_unix_nano`. Attributes:
@@ -335,6 +336,7 @@ journalctl --output=json --follow --no-tail --priority=0..<N>
   it writes the batch to the spool.
 - If `journalctl` stops, the agent starts it again with an exponential
   delay from 1 second to 5 minutes.
+- A log policy change can discard queued logs from the previous policy.
 
 The agent `systemd` unit needs read access to the journal. The agent
 runs as root, so no group change is necessary. The SELinux module for the
@@ -342,8 +344,8 @@ agent (issue #20) must permit `journalctl` to read the journal files.
 
 ### 6.5 Spool and exporter
 
-The Linux metrics runtime is available. Journal collection is not yet
-available. Each metrics sample is a batch. The queue uses a durable manifest
+The Linux metrics and journal runtimes are available on supported devices.
+Each metrics sample is a batch. The queue uses a durable manifest
 and atomic file writes. It retains the queue when the certificate is not
 available. It records partial acceptance counts from the server.
 

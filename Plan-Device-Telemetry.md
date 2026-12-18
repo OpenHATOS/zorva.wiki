@@ -366,8 +366,8 @@ This is a different issue, because a reviewer can reject the charts and still ac
 **Issue:** [#38](https://github.com/OpenHATOS/zorva/issues/38)
 
 **Files:**
-- Create: `client/crates/zorva-agent/src/telemetry/journal.rs`, `client/crates/zorva-agent/tests/fixtures/journal/*.jsonl`
-- Modify: `client/crates/zorva-agent/src/telemetry/mod.rs`
+- Create: `client/crates/zorva-agent/src/telemetry/journal.rs`, `client/crates/zorva-agent/src/telemetry/journal_stream.rs`
+- Modify: `client/crates/zorva-agent/src/telemetry/mod.rs` and the telemetry runtime.
 
 **Interfaces:**
 - Consumes: `LogsPolicy` (task 2), `Spool` (task 7)
@@ -386,10 +386,11 @@ This is a different issue, because a reviewer can reject the charts and still ac
   - `journal_binary_message_is_lossy_text`: `MESSAGE` as a byte array
   - `maps_priority_to_otel_severity`: `PRIORITY 3` gives `SEVERITY_NUMBER_ERROR` and text `err`
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement the reader with `tokio::process::Command` and a line reader. Restart with a delay from 1 s to 5 min.
+- [x] **Step 3:** Implement the reader with `tokio::process::Command` and a line reader. Restart with a delay from 1 s to 5 min.
 - [ ] **Step 4:** Run the tests. On a Fedora VM, turn on logs and confirm records in the spool with `zorva telemetry`.
-- [ ] **Step 5:** Coordinate with issue #20 (SELinux): add the permissions for `journalctl` to read `/var/log/journal`.
-- [ ] **Step 6:** Commit: `Collect system journal records for device telemetry`.
+  The agent tests and lint are complete. The enforcing Fedora VM test is not complete.
+- [x] **Step 5:** Coordinate with issue #20 (SELinux): add the permissions for `journalctl` to read `/var/log/journal`.
+- [x] **Step 6:** Commit: `Collect system journal records for device telemetry`. The agent commit is `1150445`.
 
 ### Task 13: Server log search API with audit
 
