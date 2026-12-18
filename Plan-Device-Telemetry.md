@@ -449,7 +449,7 @@ This is a different issue, because a reviewer can reject the charts and still ac
 - [x] **Step 1:** Write a CI check: `helm template` output has a `Service` of type `ClusterIP` for O2 and no `Ingress` for O2.
 - [x] **Step 2:** Add the templates. The `NetworkPolicy` permits ingress to O2 only from the `zorva-server` pods.
 - [x] **Step 3:** Verify: `helm lint` and `helm template` pass. Install on a `kind` cluster and confirm that `GET /api/v1/telemetry/status` gives `reachable: true`.
-  The Helm checks are complete. An isolated `kind` installation bound the 10 GiB data claim and kept the OpenObserve Service as ClusterIP with no Ingress. A test pod without the server labels could not connect to port 5080. A server request to the store returned HTTP 200. `GET /api/v1/telemetry/status` returned `configured: true`, `reachable: true`, and `retention_days: 14`.
+  The Helm checks are complete. An isolated `kind` installation bound the 10 GiB data claim and kept the OpenObserve Service as ClusterIP with no Ingress. A test pod without the server labels timed out on port 5080. A server request to the store returned HTTP 200. No test ran without the NetworkPolicy. `GET /api/v1/telemetry/status` returned `configured: true`, `reachable: true`, and `retention_days: 14`.
 - [x] **Step 4:** Commit: `Add OpenObserve to the Helm chart`. The chart commit is `743ce12`.
 
 ### Task 16: Telemetry status in the desktop GUI and fleet warnings
