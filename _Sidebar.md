@@ -10,6 +10,7 @@
 - [Device telemetry implementation plan](Plan-Device-Telemetry)
 - [Windows client support plan](Plan-Windows-Clients)
 - [Deep scan implementation plan](Plan-Deep-Scan)
+- [Deep scan phase 2 implementation plan](Plan-Deep-Scan-Phase-2)
 
 **Deep scan research**
 

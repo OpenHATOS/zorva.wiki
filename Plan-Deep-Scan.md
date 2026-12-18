@@ -19,7 +19,7 @@ Each phase gets its own detailed plan when the previous phase merges. The phases
 | Phase | Scope | Detailed plan |
 |-------|-------|---------------|
 | 1 ([#108](https://github.com/OpenHATOS/zorva/issues/108)) | Types, server queue, presigned URLs, analysis service enrolment | This page. Implemented. See [RFC-0010 section 15.1](RFC-0010-Deep-Scan-Sample-Analysis-in-Isolated-VMs#151-status). |
-| 2 ([#109](https://github.com/OpenHATOS/zorva/issues/109)) | `zorva-analyzer`: Firecracker backend, static image, decryption, verdict rules | Later |
+| 2 ([#109](https://github.com/OpenHATOS/zorva/issues/109)) | `zorva-analyzer`: Firecracker backend, static image, decryption, verdict rules | [Phase 2 plan](Plan-Deep-Scan-Phase-2) |
 | 3 ([#110](https://github.com/OpenHATOS/zorva/issues/110)) | Dynamic image, guest agent (eBPF, file scan), `simulated` and `proxied` profiles, CPU set gate | Later |
 | 4 ([#111](https://github.com/OpenHATOS/zorva/issues/111)) | Console pages, browser upload, agent escalation, `RequestSample`, hash lists, fleet block | Later |
 | 5 ([#112](https://github.com/OpenHATOS/zorva/issues/112)) | `zorva-cli run-script` | Later |

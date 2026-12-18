@@ -19,6 +19,7 @@ For user and administrator documentation, go to
 - [Device telemetry implementation plan](Plan-Device-Telemetry) gives the tasks for RFC-0004.
 - [Windows client support plan](Plan-Windows-Clients) covers local protection and fleet management for Windows 10 and 11.
 - [Deep scan implementation plan](Plan-Deep-Scan) gives the roadmap and the phase 1 tasks for RFC-0010.
+- [Deep scan phase 2 implementation plan](Plan-Deep-Scan-Phase-2) gives the tasks for the analyzer and the static run.
 
 ## Deep scan research
 

@@ -865,7 +865,7 @@ The documentation must say this.
 
 ## 15. Implementation plan
 
-The epic is [Zorva #107](https://github.com/OpenHATOS/zorva/issues/107). Each phase has one issue: [#108](https://github.com/OpenHATOS/zorva/issues/108) to [#115](https://github.com/OpenHATOS/zorva/issues/115), in phase order. The [deep scan implementation plan](Plan-Deep-Scan) gives the tasks.
+The epic is [Zorva #107](https://github.com/OpenHATOS/zorva/issues/107). Each phase has one issue: [#108](https://github.com/OpenHATOS/zorva/issues/108) to [#115](https://github.com/OpenHATOS/zorva/issues/115), in phase order. The [deep scan implementation plan](Plan-Deep-Scan) gives the tasks for phase 1. The [phase 2 plan](Plan-Deep-Scan-Phase-2) gives the tasks for the analyzer and the static run.
 
 | Phase | Work | Done when |
 |-------|------|-----------|
