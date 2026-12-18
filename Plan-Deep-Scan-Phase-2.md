@@ -100,16 +100,18 @@
   - verifies the signature and rejects a missing file, extra path separator or wrong schema version.
   - calculates the SHA-256 of every listed file and compares it with the manifest. It rejects a different size or hash.
   - sets the verified files to mode `0400` in the image directory. It rejects a symlink.
-- `ImageStore::ensure(&self) -> Result<VerifiedImage>` verifies the local images. In release mode it downloads the release archive and manifest when the directory is empty. It verifies the signature before it moves files into `images/`.
+- `ImageStore::load_verified(&self) -> Result<VerifiedImage>` verifies the local images. In release mode it downloads the release archive and manifest from the fixed release URL in configuration when the directory is empty.
+- The image source comes only from the local `images.dir` setting or the fixed `images.release_tag` configuration. No server response, job field or manifest field can set an image URL or path.
+- A download goes to a temporary directory outside `images/` over HTTPS. The service verifies the manifest signature and every SHA-256 in the manifest in the temporary directory before it moves files into `images/` or starts a VM. It rejects an untrusted redirect to another host.
 - Recipes:
   - Kernel: Linux 6.18 LTS tarball with pinned version and SHA-256. Start from the Firecracker `microvm-kernel-ci-x86_64-6.18.config` file and `ftrace.config`, then add `kernel-zorva.fragment` (BTF, kprobes, uprobes, BPF events, vsock, virtio-vsock, overlay). Build `vmlinux`, run `strip --strip-debug`, make sure `.BTF` stays.
   - Rootfs: Fedora 45 with `dnf --installroot` and no weak dependencies. Record exact package versions and pinned release archives for tools that are not in Fedora 45 in `versions.lock.json`. Include `bash`, `coreutils`, `util-linux`, `e2fsprogs`, `file`, `unblob`, `7z`, `rpm`, `rpm2cpio`, `dpkg`, `msitools`, `clamav`, `yara-x`, `capa`, `FLOSS`, `osslsigncode`, `gnupg2`, `shellcheck`, `strace`, `bpftrace`, `python3`, `curl`, `ca-certificates` and `libmagic`. Install `zorva-analyzer-guest` at `/usr/libexec/zorva-analyzer-guest` and the init launcher at `/sbin/zorva-init`.
   - The rootfs is an ext4 image of about 430 MiB. A test checks that required paths exist in the image directory of a local build.
-- `build.sh` runs in rootless podman with `fedora:45`. It writes the kernel, rootfs, manifest and optional signature to the output directory. The release pipeline signs with the release key. A local developer can sign with a local key.
+- `build.sh` runs in rootless podman with `fedora:45`. It writes the kernel, rootfs, manifest and the optional signature to the output directory. The release pipeline signs with the release key. A local developer can sign with a local key.
 - The guest image is static in phase 2. Do not add dynamic tools, INetSim or a proxy in this phase.
 
 **Steps:**
-- [ ] Write failing tests for verify success, a changed manifest byte, a changed image byte, a wrong key, a symlink and a missing file.
+- [ ] Write failing tests for verify success, a changed manifest byte, a changed image byte, a wrong key, a symlink, a missing file and a download from an unconfigured URL.
 - [ ] Implement the manifest types, signing helper for tests and `verify_image`.
 - [ ] Write the recipes and `build.sh`. Add a build check that is ignored unless `ZORVA_TEST_IMAGE_BUILD=1`: it builds the static image and verifies it.
 - [ ] Run `cargo nextest run --manifest-path server/Cargo.toml -p zorva-analyzer images`. Expected: PASS.
@@ -262,7 +264,7 @@
 - [ ] Implement fetch using `age` and stream the plaintext to the raw image. Do not load the full sample into memory.
 - [ ] Run `cargo nextest run --manifest-path server/Cargo.toml -p zorva-server deep_scan` and `-p zorva-analyzer fetch`. Expected: PASS.
 - [ ] Run `just rust server`.
-- [ ] Commit with message `feat(analyzer): fetch, decrypt and verify samples; add reject-sample route` and list the RFC route change under `Wiki changes`.
+- [ ] Commit with message `feat(analyzer): fetch, decrypt and verify samples and add reject-sample route` and list the RFC route change under `Wiki changes`.
 
 ### Task 7: Verdict rules and report schema
 
@@ -313,7 +315,7 @@
 - `Signatures`:
   - `sync_signatures(config)`: runs `freshclam` into `<signatures>/clamav` and downloads configured `yara_urls` with size and SHA-256 checks when the source gives a hash. It writes to a temporary directory and replaces the old files only after success. A failed update keeps the last good files and logs the error.
   - `build_signatures_image(config)`: runs `mkfs.ext4 -q -F -d <dir> <image> <size>` into a temporary image and renames it. The image is mode `0400`, owned by root. A minimum free space margin is included.
-  - `ensure_signatures(config)`: builds the image when it is missing or older than `update_hours`, then returns its path.
+  - `load_signatures_image(config)`: builds the image when it is missing or older than `update_hours`, then returns its path.
   - Unit tests use a fake `freshclam` script in `PATH` and a local file URL. A test checks that a failed update does not replace the last good image.
 - `StaticPipeline::run(job, lease)`:
   1. Make a run directory `<state_dir>/runs/<job_id>` with mode `0700`.
