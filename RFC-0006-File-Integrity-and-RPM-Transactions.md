@@ -1,6 +1,6 @@
 # RFC-0006: File Integrity and RPM Transactions
 
-- **Status:** draft
+- **Status:** implemented
 - **Date:** 2026-12-15
 - **Authors:** Zorva contributors
 - **Reviewers:** Not yet assigned
@@ -137,10 +137,13 @@ This result applies only to the tested guest and command.
 
 ### Storage and reports
 
-The local SQLite store commits accepted changes, alerts, evidence consumption, and the next baseline together.
-An accepted change is not a security alert, but remains in the local audit history.
+Issue #8 implements the per-file RPM transaction evidence matcher, bounded spool ingestion, atomic SQLite evidence consumption, and FIM monitor integration in `zorva-protect` (PR #164).
+A local privileged producer writes bounded JSON evidence batches into the private `0700` spool directory `<data_dir>/fim-rpm-evidence` (maximum 256 files and 1 MiB per batch) with `O_NOFOLLOW` and `0600` atomic rename so evidence failures never stall a package transaction.
+During each scan, the FIM monitor drains valid spool batches into the `fim_rpm_evidence` SQLite table and compares each file change against exact path bytes (`nonutf8-hex:` for non-UTF-8 paths), transaction status (`succeeded`), expiry bounds, action, and complete before-and-after file state.
+Matched changes emit low-severity `fim.rpm_evidence` audit events and insert durable rows in `fim_accepted_changes`.
+Unmatched, unrelated, failed, incomplete, expired, or unavailable-spool changes raise high-severity `fim` alerts.
+The SQLite store commits alerts, accepted-change audit rows, single-use evidence consumption (`consumed_at`), and the updated baseline in one atomic transaction.
 The server event sync can transmit the audit record when an administrator enables it.
-The design must specify the event type and retention before the agent can suppress alerts.
 
 ## 7. Mission alignment
 
