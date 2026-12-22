@@ -76,11 +76,14 @@ The server does not need a hosted service for this mode.
 
 ### Current boundary
 
-The `devices` table has a device ID but no tenant ID.
-The `admin_users` table has a global email constraint and role.
-The `admin_sessions` table refers to a user, not a tenant membership.
-Device certificates, event tables, queues, packs, and mesh tables need a scope review.
-The memory store also needs the same boundary as PostgreSQL.
+PR #171 ([commit 0f64819](https://github.com/OpenHATOS/zorva/commit/0f64819), issue #147) adds multi-tenant isolation across PostgreSQL, the memory store, device sync, background workers, and the administrator console.
+Migration `0040_tenants_and_isolation.sql` creates the `tenants` and `tenant_memberships` tables and seeds a `default` tenant (`00000000-0000-0000-0000-000000000001`).
+The migration assigns all existing devices, packs, groups, alerts, enrollment codes, mesh records, and administrators to the `default` tenant and keeps their original IDs.
+Composite foreign keys and triggers in PostgreSQL prevent cross-tenant links across device assignments, groups, rollouts, and checks.
+Per-request middleware resolves `TenantContext` from the session or `X-Zorva-Tenant-Id` header, checks membership, and returns RFC 9457 `403 Forbidden` for cross-tenant paths.
+Device sync, mesh maps, alert dispatch, and webhook delivery derive their tenant from the authenticated device identity.
+The administrator console shows an organization selector only when the signed-in operator belongs to more than one tenant.
+The five-role RBAC matrix, tamper-evident audit chain (#148), and OIDC ID-token verification with explicit account binding (#146) remain in progress.
 
 ### Resource inventory
 
