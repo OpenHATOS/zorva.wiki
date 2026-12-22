@@ -7,6 +7,7 @@
 - **PRD:** None
 - **Target milestones:** None
 - **Tracking issues:** [Zorva #126](https://github.com/OpenHATOS/zorva/issues/126)
+- **Related ADRs:** [ADR-0008](ADR-0008-Use-an-In-Process-Apple-MDM-Adapter-for-iPadOS) (proposed)
 - **Background research:** [Cryptography, PKI and Device Identity](Cryptography-PKI-and-Device-Identity), [RFC-0003](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS), [RFC-0008](RFC-0008-Tenant-Isolation-and-Authorization), [Plan: Windows clients](Plan-Windows-Clients)
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
