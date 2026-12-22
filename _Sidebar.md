@@ -11,6 +11,7 @@
 - [Windows client support plan](Plan-Windows-Clients)
 - [Deep scan implementation plan](Plan-Deep-Scan)
 - [Deep scan phase 2 implementation plan](Plan-Deep-Scan-Phase-2)
+- [Deep scan phase 3 implementation plan](Plan-Deep-Scan-Phase-3)
 
 **Deep scan research**
 
