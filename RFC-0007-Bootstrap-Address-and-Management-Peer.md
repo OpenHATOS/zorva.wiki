@@ -263,6 +263,16 @@ It must not hold a state lock across an operation with no time limit.
 The agent attempts to restore a missing management interface before sync.
 An existing interface is not proof that the management peer is active.
 
+[PR #162](https://github.com/OpenHATOS/zorva/pull/162) completes the agent management-peer preservation path (#150).
+During a mesh map update, the agent keeps or merges the verified management peer with exact host allowed IPs and rejects any non-management peer that overlaps a private management endpoint.
+The mesh `nftables` grants chain permits only the verified private management IP and TCP port, and it does not touch host isolation chains.
+After a mesh update or replacement peer change, the agent checks the private `/readyz` endpoint over `wg-mdm0`.
+If that check fails, the agent restores the last verified mesh configuration or bootstrap peer and reports a `degraded` management path.
+Mesh updates stay paused while host isolation is active or while an initial handoff is pending.
+Before sync, bootstrap recovery restores a missing `wg-mdm0` interface without changes to host isolation chains and revalidates saved peers after restart.
+`zorva-cli net status` shows the `active`, `degraded`, or `not configured` management path state.
+Isolated Linux network-namespace tests verify peer preservation, exact grants, host-isolation retention, and rollback.
+
 ### Existing deployments
 
 The server rejects a derived bootstrap address that equals the literal management IPv4 address.
