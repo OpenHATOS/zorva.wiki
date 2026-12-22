@@ -206,6 +206,17 @@ The current in-memory store does not survive a server start.
 A durable local store or an explicit limit on public bootstrap is necessary for the same recovery guarantee.
 The selection is not yet complete. An in-memory lock alone cannot give recovery after a server start.
 
+### Implemented server bootstrap allocation, peer fencing, and recovery
+
+[PR #168](https://github.com/OpenHATOS/zorva/pull/168) implements the durable server bootstrap address allocator, per-interface WireGuard fencing, startup reconciliation, and public lost-response recovery (#149).
+
+- Migration `0039_bootstrap_assignments.sql` adds `bootstrap_address_assignments` (`pending`, `active`, `removing`, `conflict` states with unique IPv4 and WireGuard public key constraints and generation counters) and `bootstrap_recovery_challenges`.
+- `server/crates/zorva-server/src/bootstrap_alloc.rs` locks `bootstrap_address_assignments` and `mesh_nodes` together in PostgreSQL (and uses the shared write lock in memory), excludes management reservations, existing mesh rows, and full IPv4 prefixes of unknown host peers, and preserves legacy `mesh_nodes` addresses without silent reassignment.
+- `WireGuardHostBackend` acquires a per-interface OS file lock before host operations, verifies that no other peer already routes the assigned `/32` before `wg set`, confirms peer presence via `wg show <iface> dump` before transition to `active`, and keeps `removing` assignments reserved until peer absence is verified.
+- Code redemption stores the public enrollment response atomically in the same transaction as the device, certificate, and code use.
+- Public recovery endpoints (`POST /api/v1/enroll/recovery/challenge` and `POST /api/v1/enroll/recovery/complete`) verify the enrollment code, device revocation status, single-use challenge, and Ed25519 identity signature over the server origin, challenge, device ID, and WireGuard key without creation of a second device or peer.
+- Startup reconciliation imports non-revoked legacy `mesh_nodes`, repairs pending peers, completes deferred removals, and flags conflicts without overwrite.
+
 ### Recovery test boundaries
 
 [Commit c86c261](https://github.com/OpenHATOS/zorva/commit/c86c261) tests rejected enrollment codes against an isolated WireGuard interface.
