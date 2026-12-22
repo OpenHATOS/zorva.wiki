@@ -300,15 +300,43 @@ adds no per-device query logging in phase 2.
 
 ## 13. Unresolved questions
 
-1. Does User Enrollment allow the DNS settings payload, and which
-   inventory fields does it return? Confirm both in Apple's current
-   documentation before phase 2.
-2. Can a self-hosted server get an APNs push certificate without a Zorva
-   vendor certificate? Confirm the process and its cost before phase 1.
-3. Does the device identity certificate come from SCEP, EST or the
-   internal CA of the PKI decision? This must be settled before phase 1.
-4. Does the project build an on-device app for HTTPS filtering? This
-   decision belongs in phase 4 and needs its own ADR.
+Spike results for questions 1 to 3 are recorded in [Zorva #154](https://github.com/OpenHATOS/zorva/issues/154).
+
+1. **DNS settings payload and User Enrollment (confirmed):** Apple
+   documentation states that User Enrollment does not allow the
+   `com.apple.dnsSettings.managed` payload (`Allowed in User Enrollment:
+   N/A`). User Enrollment also requires a Managed Apple Account from
+   Apple Business Manager or Apple School Manager, which families cannot
+   get. The DNS settings payload works on profile-based Device Enrollment
+   and Automated Device Enrollment. `ProhibitDisablement` requires a
+   supervised device. Under User Enrollment, `DeviceInformation` returns
+   only privacy-scoped fields (`OSVersion`, `BuildVersion`, `ModelName`,
+   `Model`, `DeviceName`) and omits hardware IDs such as `UDID` and
+   `SerialNumber`. ADR-0008 ([Zorva #127](https://github.com/OpenHATOS/zorva/issues/127))
+   must decide whether personal iPads use profile-based Device Enrollment
+   to support DNS filtering (UC1 and UC2).
+2. **Self-hosted APNs push certificate (confirmed, mission conflict to
+   decide in ADR-0008):** Apple's Push Certificates Portal rejects a raw
+   self-signed CSR for MDM. The portal requires a CSR signed by an Apple
+   MDM Vendor Certificate. Self-hosted servers use one of three paths: an
+   organization's own Apple MDM Vendor Certificate, the free community
+   signer `mdmcert.download`, or a free Zorva vendor CSR signer. In all
+   three paths, the self-hosted server keeps its private key and connects
+   directly to APNs. Push certificates expire every 365 days, and renewal
+   must use the same Apple Account or the topic changes and breaks
+   enrolment. Because Apple requires a vendor-signed CSR, ADR-0008 must
+   evaluate this constraint against `docs/MISSION.md` principle 2.
+3. **Device identity certificate method (confirmed):** Apple recommends
+   ACME (`com.apple.security.acme`, with Managed Device Attestation on
+   iPadOS 16+) as the modern replacement for SCEP
+   (`com.apple.security.scep`). Apple also supports PKCS#12
+   (`com.apple.security.pkcs12`). Zorva's internal tenant CA can back
+   SCEP or ACME with no external CA dependency. ADR-0008 selects between
+   ACME and SCEP for phase 1.
+4. **On-device filtering app (open for phase 4):** Does the project build
+   an on-device app for HTTPS filtering? This decision belongs in phase 4
+   ([Zorva #136](https://github.com/OpenHATOS/zorva/issues/136)) and needs
+   its own ADR.
 
 ## 14. Future possibilities
 
