@@ -83,7 +83,8 @@ Composite foreign keys and triggers in PostgreSQL prevent cross-tenant links acr
 Per-request middleware resolves `TenantContext` from the session or `X-Zorva-Tenant-Id` header, checks membership, and returns RFC 9457 `403 Forbidden` for cross-tenant paths.
 Device sync, mesh maps, alert dispatch, and webhook delivery derive their tenant from the authenticated device identity.
 The administrator console shows an organization selector only when the signed-in operator belongs to more than one tenant.
-The five-role RBAC matrix, tamper-evident audit chain (#148), and OIDC ID-token verification with explicit account binding (#146) remain in progress.
+PR #172 ([commit 05b9af6](https://github.com/OpenHATOS/zorva/commit/05b9af6), issue #148) adds the fail-closed five-role RBAC permission matrix (`server/crates/zorva-server/src/rbac.rs`) and HMAC-SHA256 tamper-evident audit chain (migration `0041_rbac_and_audit_integrity.sql`, `audit_integrity.rs`).
+OIDC ID-token verification and explicit session-bound account linking (#146) remain in progress.
 
 ### Resource inventory
 
@@ -260,7 +261,9 @@ To retry, start a new challenge or OIDC sign-in.
 A PostgreSQL test rejects the audit record and checks that the delivery stays dead.
 The test then retries the same delivery and checks the audit record.
 This change does not make the audit records immutable or cover all administrator actions.
-The server does not yet isolate tenants or use the proposed role matrix.
+PR #172 ([commit 05b9af6](https://github.com/OpenHATOS/zorva/commit/05b9af6), issue #148) enforces the five-role permission matrix below in `rbac.rs`, protects the last `Owner` or `GlobalAdmin` across role and membership endpoints, and seals operator audit events in a per-tenant HMAC-SHA256 hash chain verifiable at `GET /api/v1/admin/audit/verify`.
+The server derives the audit HMAC key from `ZORVA_AUDIT_INTEGRITY_KEY` (or a domain-separated subkey of `MDM_ESCROW_MASTER_KEY` when unset).
+Legacy `Owner` and `Admin` accounts map to `GlobalAdmin`, legacy `Viewer` keeps read-only triage access without write permissions, and unrecognized roles or unmapped routes fail closed with RFC 9457 `403 Forbidden`.
 
 The following matrix is a draft for review.
 It does not change the current server permissions.
