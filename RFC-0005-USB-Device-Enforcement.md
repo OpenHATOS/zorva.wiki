@@ -1,6 +1,6 @@
 # RFC-0005: USB Device Enforcement
 
-- **Status:** draft
+- **Status:** implemented
 - **Date:** 2026-12-15
 - **Authors:** Zorva contributors
 - **Reviewers:** Not yet assigned
@@ -120,7 +120,7 @@ The recovery command restores only state that still matches the recorded Zorva s
 ### USBGuard ownership and recovery protocol
 
 Issue #152 implements the opt-in USBGuard ownership protocol, durable intent journal, preview confirmation, and safe recovery in `zorva-protect`, `zorva-core`, `zorva-agent`, `zorva-ipc`, `zorva-cli`, `eep-cli`, `eep-gui`, and `zorva`.
-The read-only block-device enforcement path remains open under issue #153.
+Issue #153 implements the verified read-only USB block-device enforcement path and Fedora 45 VM test harness.
 
 An existing report-only policy decodes with `enforce = false` and stays non-enforcing after an upgrade.
 A local administrator starts an enforcing policy change from the CLI or GUI with a preview step and a confirmation step.
@@ -147,13 +147,14 @@ A different udev and block-device control is necessary.
 Red Hat documents a [udev rule for read-only removable block devices](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/security_guide/chap-hardening_your_system_with_tools_and_services).
 That example does not by itself prove coverage of every USB storage path.
 
-The implementation identifies each USB block device and its partitions.
-It applies write protection before mount services use the device.
-It verifies the effective read-only state for the device and each supported path.
-If a writable mount or unsupported path exists, the agent reports a degraded state.
-It does not silently claim that the whole device is protected.
-The test plan covers raw device access, partitions, composite devices, and device removal.
-The design also covers SCSI pass-through and alternative storage interfaces.
+Issue #153 implements read-only storage enforcement in `zorva-protect/src/usb_readonly.rs`.
+The controller writes a Zorva-managed udev rule to `/etc/udev/rules.d/75-zorva-usb-readonly.rules` before `80-udisks2.rules` so each USB block device and partition is set read-only before mount services attach it.
+The controller also applies `blockdev --setro` to connected USB block devices and reloads udev rules.
+Before any change, the controller checks the udev rule file ownership under an exclusive file lock and stops with `conflict` if a foreign rule file exists.
+After enforcement and after each scan, the controller verifies `ro = 1` on each USB block device and partition and checks `/proc/self/mountinfo` for writable mounts.
+If a writable mount, SCSI pass-through device (`sg*`), MTP or PTP interface (USB class `06`), or an unverified block device is present, the controller reports `degraded` instead of `active`.
+The recovery action removes only a Zorva-owned udev rule file whose recorded state matches and leaves foreign files intact.
+The Fedora 45 VM acceptance harness (`scripts/test-fedora45-usb-readonly-vm.sh`) exercises USB hotplug write failure, raw block writes, composite devices, and restart recovery.
 
 ### State and failure
 

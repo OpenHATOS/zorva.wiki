@@ -10,7 +10,7 @@ Use the next free number.
 | [RFC-0002](RFC-0002-Check-Packs-Security-Baselines) | Check Packs for Security Baselines | draft | Apply common device checks, verify enforcement, and report compliance. |
 | [RFC-0003](RFC-0003-Private-Access-Mesh-MagicDNS-and-TLS) | Private Access Mesh, MagicDNS, and TLS | draft | Document private access, signed mesh maps, relay, DNS, and internal certificate scope. |
 | [RFC-0004](RFC-0004-Device-Telemetry-Metrics-and-Log-Search) | Device telemetry, metrics and log search | implemented | Send OTel metrics and logs over mutual TLS to OpenObserve, and show device health and log search in the console. |
-| [RFC-0005](RFC-0005-USB-Device-Enforcement) | USB Device Enforcement | draft | Define opt-in USB authorization and verified read-only storage controls. |
+| [RFC-0005](RFC-0005-USB-Device-Enforcement) | USB Device Enforcement | implemented | Define opt-in USB authorization and verified read-only storage controls. |
 | [RFC-0006](RFC-0006-File-Integrity-and-RPM-Transactions) | File Integrity and RPM Transactions | implemented | Define per-file evidence for package changes and preserve alerts when evidence is incomplete. |
 | [RFC-0007](RFC-0007-Bootstrap-Address-and-Management-Peer) | Bootstrap Address and Management Peer | draft | Keep one device address and preserve private management access across mesh changes. |
 | [RFC-0008](RFC-0008-Tenant-Isolation-and-Authorization) | Tenant Isolation and Authorization | draft | Define tenant scope, role permissions, migration, and audit requirements. |
