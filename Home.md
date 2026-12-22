@@ -21,6 +21,7 @@ For user and administrator documentation, go to
 - [Deep scan implementation plan](Plan-Deep-Scan) gives the roadmap and the phase 1 tasks for RFC-0010.
 - [Deep scan phase 2 implementation plan](Plan-Deep-Scan-Phase-2) gives the tasks for the analyzer and the static run.
 - [Deep scan phase 3 implementation plan](Plan-Deep-Scan-Phase-3) gives the tasks for the dynamic run and the network profiles.
+- [Deep scan phase 4 implementation plan](Plan-Deep-Scan-Phase-4) gives the tasks for the console, the agent and the hash lists.
 
 ## Deep scan research
 
