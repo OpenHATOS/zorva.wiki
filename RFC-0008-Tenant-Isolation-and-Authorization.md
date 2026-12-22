@@ -1,6 +1,6 @@
 # RFC-0008: Tenant Isolation and Authorization
 
-- **Status:** draft
+- **Status:** implemented
 - **Date:** 2026-12-15
 - **Authors:** Zorva contributors
 - **Reviewers:** Not yet assigned
@@ -84,7 +84,7 @@ Per-request middleware resolves `TenantContext` from the session or `X-Zorva-Ten
 Device sync, mesh maps, alert dispatch, and webhook delivery derive their tenant from the authenticated device identity.
 The administrator console shows an organization selector only when the signed-in operator belongs to more than one tenant.
 PR #172 ([commit 05b9af6](https://github.com/OpenHATOS/zorva/commit/05b9af6), issue #148) adds the fail-closed five-role RBAC permission matrix (`server/crates/zorva-server/src/rbac.rs`) and HMAC-SHA256 tamper-evident audit chain (migration `0041_rbac_and_audit_integrity.sql`, `audit_integrity.rs`).
-OIDC ID-token verification and explicit session-bound account linking (#146) remain in progress.
+PR #173 ([commit 9700174](https://github.com/OpenHATOS/zorva/commit/9700174), issues #146 and #12) adds pure-`ring` OIDC ID-token verification (`oidc_verify.rs`, zero new dependencies) and explicit session-bound `(issuer, subject)` account linking (`0042_oidc_bindings.sql`, `oidc_binding.rs`, and `server/console/pages/settings.vue`).
 
 ### Resource inventory
 
@@ -127,7 +127,11 @@ The account migration must not associate an existing account from an email claim
 
 ### Proposed OIDC account binding and migration
 
-This section is a proposal. The current server does not use these bindings.
+PR #173 ([commit 9700174](https://github.com/OpenHATOS/zorva/commit/9700174), issues #146 and #12) implements this design in `server/crates/zorva-server/src/oidc_verify.rs`, `oidc_binding.rs`, and migration `0042_oidc_bindings.sql`.
+The verifier uses `ring::signature` from the existing vetted dependency set (`RS256`, `ES256`, `ES384`, and `EdDSA`) with JWKS caching and refresh on unknown `kid`, so `cargo vet`, `cargo audit`, and `cargo deny` pass without new crates or `RUSTSEC-2023-0071` exposure.
+The callback verifies exact `iss`, `aud`, `azp`, `exp`, bounded `iat` (10-minute maximum age), single-use `nonce`, and `UserInfo` `sub` equality.
+Account lookup uses `(issuer, subject)` in `admin_oidc_identities`, rejects email collisions with `403 Forbidden`, supports cross-site `SameSite=Strict` pending links confirmed with a link-bound sign-in-key challenge, supports passkey-guarded unlinking, and provides an Owner/GlobalAdmin recovery endpoint (`POST /api/v1/admin/users/{id}/oidc-identities`) for existing OIDC-only accounts without sign-in keys.
+Each binding, provisioning, recovery, or unlink writes a sealed audit record in the same transaction.
 The server stores the issuer and subject from a verified ID token with an administrator user ID.
 The issuer and subject pair is unique across administrator users.
 The server compares the two values with the rules in the [OIDC Core specification](https://openid.net/specs/openid-connect-core-1_0.html).
