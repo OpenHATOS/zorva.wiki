@@ -15,6 +15,7 @@
 - [Deep scan phase 4 implementation plan](Plan-Deep-Scan-Phase-4)
 - [Deep scan phase 5 implementation plan](Plan-Deep-Scan-Phase-5)
 - [Deep scan phase 6 implementation plan](Plan-Deep-Scan-Phase-6)
+- [Deep scan phase 8 implementation plan](Plan-Deep-Scan-Phase-8)
 
 **Deep scan research**
 

@@ -24,6 +24,7 @@ For user and administrator documentation, go to
 - [Deep scan phase 4 implementation plan](Plan-Deep-Scan-Phase-4) gives the tasks for the console, the agent and the hash lists.
 - [Deep scan phase 5 implementation plan](Plan-Deep-Scan-Phase-5) gives the tasks for `zorva-cli run-script`.
 - [Deep scan phase 6 implementation plan](Plan-Deep-Scan-Phase-6) gives the tasks for the optional AI step.
+- [Deep scan phase 8 implementation plan](Plan-Deep-Scan-Phase-8) gives the tasks for the optional public hash lookups.
 
 ## Deep scan research
 
