@@ -1,6 +1,6 @@
 # Use OpenObserve as the telemetry store
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-11
 - **Decision-makers:** Kerry Hatcher
 - **Consulted:** None

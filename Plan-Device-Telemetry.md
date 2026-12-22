@@ -468,14 +468,16 @@ This is a different issue, because a reviewer can reject the charts and still ac
 
 **Issue:** [#43](https://github.com/OpenHATOS/zorva/issues/43)
 
+**Status:** Implemented in [PR #160](https://github.com/OpenHATOS/zorva/pull/160).
+
 **Files:**
 - Modify: the existing VM acceptance scripts (see issue #23), `web/src/content/docs/admin/telemetry.md`, `web/src/content/docs/user/telemetry.md`, `web/src/content/docs/admin/overview.md`
 
-- [ ] **Step 1:** Add a VM scenario: enroll a Fedora VM, turn on metrics and logs, wait 2 intervals, call `systemd-run --quiet --collect --wait --unit=zorva-e2e-marker logger -p user.err zorva-e2e-marker` in a system unit, and assert that the summary has data and that a log search for `zorva-e2e-marker` gives one record. Do not call `logger` directly from the login session because the agent drops user-session records.
-- [ ] **Step 2:** Add the backup note (O2 data is not in the server backup) and the RPM note (start O2 as a container) to the administrator guide.
-- [ ] **Step 3:** Run `nobotrs` and `ste100.py check` on the new web pages. Fix the results.
-- [ ] **Step 4:** Commit: `Add the telemetry end-to-end test and complete the documentation`.
-- [ ] **Step 5:** After the push, change RFC-0004 to `implemented`, and ADR-0005 and ADR-0006 to `accepted`, in the wiki and the index pages.
+- [x] **Step 1:** Add a VM scenario: enroll a Fedora VM, turn on metrics and logs, wait 2 intervals, call `systemd-run --quiet --collect --wait --unit=zorva-e2e-marker logger -p user.err zorva-e2e-marker` in a system unit, and assert that the summary has data and that a log search for `zorva-e2e-marker` gives one record. Do not call `logger` directly from the login session because the agent drops user-session records.
+- [x] **Step 2:** Add the backup note (O2 data is not in the server backup) and the RPM note (start O2 as a container) to the administrator guide.
+- [x] **Step 3:** Run `nobotrs` and `ste100.py check` on the new web pages. Fix the results.
+- [x] **Step 4:** Commit: `Add the telemetry end-to-end test and complete the documentation`.
+- [x] **Step 5:** After the push, change RFC-0004 to `implemented`, and ADR-0005 and ADR-0006 to `accepted`, in the wiki and the index pages.
 
 ---
 

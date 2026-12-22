@@ -1,6 +1,6 @@
 # RFC-0004: Device telemetry, metrics and log search
 
-- **Status:** draft
+- **Status:** implemented
 - **Date:** 2026-12-11
 - **Authors:** Kerry Hatcher, Claude
 - **Reviewers:** None at this time
