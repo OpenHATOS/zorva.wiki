@@ -1,6 +1,6 @@
 # RFC-0009: Process Network Attribution
 
-- **Status:** draft
+- **Status:** implemented
 - **Date:** 2026-12-15
 - **Authors:** Zorva contributors
 - **Reviewers:** Not yet assigned
@@ -18,9 +18,9 @@ they appear in all capitals, as shown here.
 
 ## 1. Summary
 
-This draft defines local process attribution for blocked network events.
+This RFC defines local process attribution for blocked network events.
 It also defines the conditions for per-application egress policy.
-The current implementation does not provide these capabilities.
+Issue #14 implements both capabilities in `zorva-protect`, `zorva-agent`, `zorva-core`, `eep-cli`, `eep-gui`, and `zorva`.
 
 ## 2. Motivation
 
@@ -76,20 +76,16 @@ The agent keeps the last confirmed local policy when the server is offline.
 
 ## 6. Reference-level explanation
 
-The design needs a bounded local attribution collector and a local policy engine.
-The collector and the enforcement path need a shared identity contract.
-A process ID alone is not a stable identity.
-The design must account for process lifetime, namespaces, shared sockets, and event loss.
-The implementation must not assign ownership from a time-only or address-only match.
+Issue #14 implements local process attribution in `zorva-protect/src/network/attribution.rs` and per-binary egress rules in `zorva-protect/src/feeds.rs`.
+The collector resolves an outbound TCP or UDP socket tuple from `/proc/net/tcp`, `/proc/net/tcp6`, `/proc/net/udp`, and `/proc/net/udp6` to its socket inode, then matches that inode against `/proc/<pid>/fd`.
+For each match, the collector reads the executable path from `/proc/<pid>/exe`, the user ID from `/proc/<pid>/status`, and the process start time from `/proc/<pid>/stat` so reused PIDs never inherit stale attribution.
+If multiple processes share the socket inode, if the source is a DNS forwarder such as `systemd-resolved`, or if `/proc` metadata is unavailable, the collector reports `Unknown` instead of a guess.
+The collector never reads packet payloads or message content.
 
-The current DNS filter records a domain block without an originating process.
-DNS forwarding can separate the requester from the process that sends a network packet.
-The implementation must prove the requester for each supported path.
-It must otherwise report unknown attribution.
-
-Kernel support, privilege boundaries, and the enforcement mechanism need a separate review.
-The [Linux BPF documentation](https://docs.kernel.org/bpf/prog_lsm.html) describes privileged policy programs.
-This draft does not select a kernel attachment or a dependency.
+Administrators can preview an egress rule with `POST /api/v1/rules/preview` (Polkit `ManagePolicy`) before they add an executable egress rule (`RuleKind::Executable`).
+Active rules execute locally without a server connection and preserve unrelated firewall rules.
+`EngineHealth` exposes `network_attribution_active` and `network_attribution_degraded` to the local CLI and desktop interface so the device user sees collection state and collector failures.
+The Fedora 45 VM acceptance harness (`scripts/test-fedora45-network-attribution-vm.sh`) verifies live socket attribution against the exact originating fixture PID and executable path.
 
 ## 7. Mission alignment
 
