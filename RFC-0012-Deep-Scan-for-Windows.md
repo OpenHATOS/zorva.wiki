@@ -118,7 +118,9 @@ no network device. The answer file does these steps:
    with this account.
 3. Install the guest agent as a service that runs as `LocalSystem`.
 4. Turn off Windows Update, sleep, and Microsoft Defender. Defender can
-   delete the sample before the run and thus change the result.
+   delete the sample before the run and thus change the result. Windows
+   refuses this change after its first start, so the build must change
+   the registry files before that start.
 5. Put prepared documents in the user folders, for the encryption check.
 6. Stop the VM.
 
@@ -131,14 +133,20 @@ the service.
 |------|-------|--------|
 | Machine | `q35` with UEFI (OVMF) | Windows does not start on `microvm` |
 | System disk | SATA, `qcow2` overlay on the read-only image | Driver is part of Windows |
-| Sample disk | SATA, raw, read-only | Same format as for Linux |
+| Sample disk | SATA CD drive with the raw sample | QEMU has no read-only SATA disk. A CD drive is always read-only. |
 | Network | `e1000e`, only when the profile has a network | Driver is part of Windows |
 | Agent channel | Second serial port (`isa-serial`) | Driver is part of Windows |
 | Memory | 4 GiB, 2 vCPUs | Minimum of current client editions |
 
 `virtio` devices are faster, but Windows does not include their drivers.
 The build then needs a second download with its own license and
-signatures. The start arguments, the user ID, the control group, the
+signatures.
+
+UEFI prints text on all serial ports. The host discards all data before
+the first message of the agent. The serial port is slow (section 9.1), so
+the agent makes its result shorter than 1 MiB.
+
+The start arguments, the user ID, the control group, the
 file limits, the system call filter and the network namespace are the
 same as for the Linux guests on QEMU.
 
@@ -249,6 +257,20 @@ After that decision, these changes are necessary:
   the guest agent. A maintainer runs the VM test before a release.
 - Client tests on the Windows CI runner for R11 to R15.
 
+### 9.1 Prototype results
+
+A prototype on 2026-12-23 used Windows 11 Pro (build 26300), QEMU 11.1,
+4 GiB of memory and only drivers that Windows includes. Other programs
+used most of the CPU time of the host, so the times are high.
+
+| Item | Result |
+|------|--------|
+| Installation with no manual step and no network | 20 minutes to the desktop of the standard user |
+| Start of a disposable VM until the agent program answers | 204 s and 240 s |
+| Data from the guest through the serial port | 0.04 to 0.05 MB/s |
+| Size of the overlay after a run | 0.6 GB to 1.0 GB |
+| Defender turned off during the installation | No. Windows refused the change. |
+
 ## 10. Drawbacks
 
 - The operator must get Windows media and a license.
@@ -293,9 +315,9 @@ This RFC recommends option 1.
 
 - Which option of section 11 gives the agent access to the user folders?
   A maintainer must decide this before part B starts.
-- Is the serial port fast enough for a full result? A prototype must
-  measure it.
-- Which Windows editions pass the unattended installation? The
+- How can the start of the VM become faster? The prototype image had no
+  clean stop, and its agent was a PowerShell script.
+- Which other Windows editions pass the unattended installation? The
   documentation must list the tested editions.
 
 ## 14. Future possibilities
