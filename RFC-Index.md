@@ -17,3 +17,4 @@ Use the next free number.
 | [RFC-0009](RFC-0009-Process-Network-Attribution) | Process Network Attribution | implemented | Define private, local process attribution and per-application egress policy. |
 | [RFC-0010](RFC-0010-Deep-Scan-Sample-Analysis-in-Isolated-VMs) | Deep Scan: Sample Analysis in Isolated VMs | draft | Send unknown files and install scripts to a separate service that examines them in disposable VMs, and put verdicts in fleet hash lists. |
 | [RFC-0011](RFC-0011-iPadOS-Management) | iPadOS Management | draft | Manage iPads through the Apple MDM protocol in the server: personal enrolment, DNS filtering profile, supervised enrolment. |
+| [RFC-0012](RFC-0012-Deep-Scan-for-Windows) | Deep Scan for Windows | draft | Start Windows samples in a disposable Windows VM that the operator builds, and let Windows agents use deep scan. |
